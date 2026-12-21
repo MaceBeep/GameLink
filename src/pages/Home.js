@@ -8,6 +8,7 @@ import {
 import { GiCrossedSwords } from 'react-icons/gi';
 import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
+import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import { GAMES, PLAYERS, getGame } from '../data/catalog';
 import './Home.css';
@@ -95,22 +96,19 @@ function Home() {
           </div>
         </div>
         <div className="hero-orbit">
-          {heroGames.map((g, i) => {
-            const Icon = g.icon;
-            return (
-              <motion.div
-                key={g.id}
-                className="orbit-icon game-icon"
-                style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})`, '--i': i }}
-                animate={{ y: [0, -12, 0] }}
-                transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
-                whileHover={{ scale: 1.15, rotate: -6 }}
-                onClick={() => navigate(`/rooms?game=${g.id}`)}
-              >
-                <Icon />
-              </motion.div>
-            );
-          })}
+          {heroGames.map((g, i) => (
+            <motion.div
+              key={g.id}
+              className="orbit-icon"
+              title={g.name}
+              animate={{ y: [0, -12, 0] }}
+              transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
+              whileHover={{ scale: 1.15, rotate: -6 }}
+              onClick={() => navigate(`/rooms?game=${g.id}`)}
+            >
+              <GameArt game={g} className="orbit-art" />
+            </motion.div>
+          ))}
         </div>
       </section>
 
@@ -137,7 +135,6 @@ function Home() {
 
       <motion.section className="trending" variants={stagger} initial="hidden" animate="show">
         {GAMES.slice(0, 8).map(g => {
-          const Icon = g.icon;
           return (
             <motion.button
               key={g.id}
@@ -147,11 +144,9 @@ function Home() {
               onClick={() => navigate(`/rooms?game=${g.id}`)}
               style={{ '--from': g.from, '--to': g.to }}
             >
-              <div className="trend-art">
-                <Icon className="trend-icon" />
-                <Icon className="trend-ghost" />
+              <GameArt game={g} className="trend-art" iconClassName="trend-icon">
                 <span className="trend-join"><FaPlay /> Join room</span>
-              </div>
+              </GameArt>
               <div className="trend-info">
                 <span className="trend-name">{g.name}</span>
                 <span className="trend-meta">
@@ -173,7 +168,6 @@ function Home() {
             <AnimatePresence initial={false}>
               {feed.map(({ id, player, action, game, time }) => {
                 const ActionIcon = action.icon;
-                const GameIcon = game.icon;
                 return (
                   <motion.div
                     key={id}
@@ -188,9 +182,7 @@ function Home() {
                       <span><b>{player.name}</b> {action.verb} <b style={{ color: game.from }}>{game.name}</b></span>
                       <span className="feed-time"><ActionIcon /> {time}</span>
                     </div>
-                    <span className="game-icon feed-game" style={{ background: `linear-gradient(135deg, ${game.from}, ${game.to})` }}>
-                      <GameIcon />
-                    </span>
+                    <GameArt game={game} className="game-icon feed-game" />
                   </motion.div>
                 );
               })}

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FaHome, FaComments, FaBullhorn, FaUsers } from 'react-icons/fa';
 import { GiAnvilImpact } from 'react-icons/gi';
 import Avatar from './Avatar';
+import GameArt from './GameArt';
 import { useApp } from '../context/AppContext';
 import { getGame } from '../data/catalog';
 import './Sidebar.css';
@@ -44,15 +45,9 @@ function Sidebar() {
       <div className="sidebar-games">
         {user.games.map(id => {
           const game = getGame(id);
-          const Icon = game.icon;
           return (
-            <Link
-              key={id}
-              to={`/rooms?game=${id}`}
-              className="side-game"
-              style={{ background: `linear-gradient(135deg, ${game.from}, ${game.to})` }}
-            >
-              <Icon />
+            <Link key={id} to={`/rooms?game=${id}`} className="side-game-link">
+              <GameArt game={game} className="side-game" />
               <span className="side-tooltip">{game.name}</span>
             </Link>
           );
@@ -60,7 +55,7 @@ function Sidebar() {
       </div>
 
       <Link to="/profile" className={`sidebar-me ${pathname === '/profile' ? 'is-active' : ''}`}>
-        <Avatar name={user.username} colors={user.colors} size={44} status={user.status} />
+        <Avatar name={user.username} colors={user.colors} size={44} status={user.status} src={user.avatar} />
         <span className="side-tooltip">Your profile</span>
       </Link>
     </aside>

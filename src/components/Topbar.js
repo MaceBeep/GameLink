@@ -96,7 +96,7 @@ function Topbar() {
         </div>
 
         <button className="topbar-me" onClick={() => navigate('/profile')}>
-          <Avatar name={user.username} colors={user.colors} size={36} status={user.status} />
+          <Avatar name={user.username} colors={user.colors} size={36} status={user.status} src={user.avatar} />
           <span className="topbar-name">{user.username}</span>
         </button>
       </div>

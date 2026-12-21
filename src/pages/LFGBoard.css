@@ -47,6 +47,7 @@
 
 .squad {
   display: flex;
+  flex-direction: column;
   overflow: hidden;
   transition: border-color 0.2s, box-shadow 0.25s;
 }
@@ -54,19 +55,20 @@
 .squad:hover { border-color: color-mix(in srgb, var(--from) 55%, transparent); box-shadow: 0 18px 40px -20px var(--from); }
 .squad.is-in { border-color: rgba(34, 197, 94, 0.5); }
 
-.squad-strip {
-  position: relative;
-  width: 86px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.25), transparent 55%), linear-gradient(160deg, var(--from), var(--to));
+.squad-strip { width: 100%; height: 110px; }
+.squad-strip > img { object-position: center 30%; transition: transform 0.4s ease; }
+.squad:hover .squad-strip > img { transform: scale(1.05); }
+
+.squad-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 40%, rgba(13, 13, 23, 0.85));
+  pointer-events: none;
 }
 
-.squad-strip-icon { position: relative; font-size: 40px; color: #fff; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)); }
-.squad-strip-ghost { position: absolute; font-size: 120px; color: rgba(255, 255, 255, 0.09); bottom: -36px; left: -26px; transform: rotate(-18deg); }
+.squad-strip-icon { position: relative; z-index: 2; font-size: 44px; color: #fff; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45)); }
 
 .squad-body { flex: 1; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .squad-head { display: flex; justify-content: space-between; align-items: center; }
@@ -260,7 +262,6 @@
 
 @media (max-width: 560px) {
   .lfg-grid { grid-template-columns: 1fr; }
-  .squad-strip { width: 64px; }
   .game-pick { grid-template-columns: repeat(5, 1fr); }
   .modal-row { grid-template-columns: 1fr; }
   .squad-foot { flex-direction: column; align-items: flex-start; }

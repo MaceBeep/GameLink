@@ -6,6 +6,7 @@ import {
 } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
+import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import { GAMES, PLAYERS, getGame } from '../data/catalog';
 import './GameRooms.css';
@@ -49,7 +50,6 @@ function GameRooms() {
   const [params, setParams] = useSearchParams();
   const activeId = params.get('game') || GAMES[0].id;
   const game = getGame(activeId);
-  const GameIcon = game.icon;
 
   const [channel, setChannel] = useState('general');
   const [threads, setThreads] = useState({});
@@ -98,7 +98,7 @@ function GameRooms() {
   const send = () => {
     const text = draft.trim();
     if (!text) return;
-    const me = { name: user.username, colors: user.colors, status: user.status, level: user.level, isMe: true };
+    const me = { name: user.username, colors: user.colors, status: user.status, level: user.level, avatar: user.avatar, isMe: true };
     pushMessage(key, { id: msgId++, author: me, text, time: clock(), reactions: {}, mine: [] });
     setDraft('');
     setEmojiOpen(false);
@@ -144,7 +144,6 @@ function GameRooms() {
         </div>
         <div className="rooms-scroll">
           {rooms.map(g => {
-            const Icon = g.icon;
             const count = unread[g.id] || 0;
             return (
               <button
@@ -152,9 +151,7 @@ function GameRooms() {
                 className={`room-row ${g.id === activeId ? 'is-active' : ''}`}
                 onClick={() => openRoom(g.id)}
               >
-                <span className="game-icon room-row-icon" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }}>
-                  <Icon />
-                </span>
+                <GameArt game={g} className="game-icon room-row-icon" />
                 <span className="room-row-body">
                   <span className="room-row-name">{g.name}</span>
                   <span className="room-row-sub"><span className="pulse-dot" /> {g.online.toLocaleString()} online</span>
@@ -168,10 +165,9 @@ function GameRooms() {
 
       <section className={`chat ${mobileChat ? '' : 'm-hide'}`}>
         <header className="chat-head" style={{ '--from': game.from, '--to': game.to }}>
+          <span className="chat-head-backdrop" style={{ backgroundImage: `url("${game.image}")` }} />
           <button className="chat-back" onClick={() => setMobileChat(false)} aria-label="Back"><FaArrowLeft /></button>
-          <span className="game-icon chat-head-icon" style={{ background: `linear-gradient(135deg, ${game.from}, ${game.to})` }}>
-            <GameIcon />
-          </span>
+          <GameArt game={game} className="game-icon chat-head-icon" />
           <div className="chat-head-text">
             <h3>{game.name}</h3>
             <span><FaUsers /> {game.online.toLocaleString()} online · {game.genre}</span>
@@ -215,7 +211,7 @@ function GameRooms() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                 >
-                  <Avatar name={m.author.name} colors={m.author.colors} size={40} />
+                  <Avatar name={m.author.name} colors={m.author.colors} size={40} src={m.author.avatar} />
                   <div className="msg-body">
                     <div className="msg-meta">
                       <span className="msg-author">{m.author.name}</span>

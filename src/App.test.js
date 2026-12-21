@@ -10,6 +10,21 @@ beforeAll(() => {
   window.HTMLElement.prototype.scrollIntoView = jest.fn();
 });
 
+beforeEach(() => localStorage.clear());
+
+test('profile has picture and banner upload controls', () => {
+  go('/profile');
+  expect(screen.getByRole('button', { name: /Change profile picture/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Upload banner/i })).toBeInTheDocument();
+});
+
+test('saved profile survives a reload', async () => {
+  localStorage.setItem('forgelink:user', JSON.stringify({ username: 'Persisted', avatar: 'data:image/jpeg;base64,AAAA' }));
+  go('/profile');
+  expect(screen.getAllByText('Persisted').length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('img', { name: 'Persisted' }).length).toBeGreaterThan(0);
+});
+
 test('home shows welcome and trending games', () => {
   go('/');
   expect(screen.getByText(/Welcome back/i)).toBeInTheDocument();

@@ -6,6 +6,7 @@ import {
 } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
+import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import { GAMES, PLATFORMS, PLAYERS, getGame, getPlatform } from '../data/catalog';
 import './LFGBoard.css';
@@ -25,7 +26,7 @@ const EMPTY_FORM = { gameId: 'valorant', title: '', rank: '', size: 5, vibe: 'Co
 
 function LFGBoard() {
   const { user, notify } = useApp();
-  const me = { id: 'me', name: user.username, colors: user.colors };
+  const me = { id: 'me', name: user.username, colors: user.colors, avatar: user.avatar };
   const [posts, setPosts] = useState(INITIAL_POSTS);
   const [joinedIds, setJoinedIds] = useState([]);
   const [gameFilter, setGameFilter] = useState('all');
@@ -79,15 +80,12 @@ function LFGBoard() {
             <span className="gf-icon gf-all"><FaUsers /></span>
             <span>All</span>
           </button>
-          {GAMES.map(g => {
-            const Icon = g.icon;
-            return (
-              <button key={g.id} className={`gf ${gameFilter === g.id ? 'is-active' : ''}`} onClick={() => setGameFilter(g.id)} title={g.name}>
-                <span className="gf-icon game-icon" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }}><Icon /></span>
-                <span>{g.name.split(' ')[0]}</span>
-              </button>
-            );
-          })}
+          {GAMES.map(g => (
+            <button key={g.id} className={`gf ${gameFilter === g.id ? 'is-active' : ''}`} onClick={() => setGameFilter(g.id)} title={g.name}>
+              <GameArt game={g} className="gf-icon game-icon" />
+              <span>{g.name.split(' ')[0]}</span>
+            </button>
+          ))}
         </div>
         <div className="filter-row">
           <div className="segmented">
@@ -115,7 +113,6 @@ function LFGBoard() {
         <AnimatePresence mode="popLayout">
           {visible.map(post => {
             const game = getGame(post.gameId);
-            const GameIcon = game.icon;
             const plat = getPlatform(post.platform);
             const PlatIcon = plat.icon;
             const isIn = joinedIds.includes(post.id);
@@ -133,10 +130,7 @@ function LFGBoard() {
                 exit={{ opacity: 0, scale: 0.96 }}
                 whileHover={{ y: -4 }}
               >
-                <div className="squad-strip">
-                  <GameIcon className="squad-strip-icon" />
-                  <GameIcon className="squad-strip-ghost" />
-                </div>
+                <GameArt game={game} className="squad-strip" iconClassName="squad-strip-icon" />
                 <div className="squad-body">
                   <div className="squad-head">
                     <span className="squad-game">{game.name}</span>
@@ -160,7 +154,7 @@ function LFGBoard() {
                         const member = crew[i];
                         return member ? (
                           <motion.span key={`${member.id}-${i}`} className="slot" title={member.name} initial={{ scale: 0 }} animate={{ scale: 1 }}>
-                            <Avatar name={member.name} colors={member.colors} size={32} />
+                            <Avatar name={member.name} colors={member.colors} size={32} src={member.avatar} />
                             {i === 0 && <span className="slot-crown"><FaTrophy /></span>}
                           </motion.span>
                         ) : (
@@ -215,20 +209,17 @@ function LFGBoard() {
 
               <label className="field-label">Game</label>
               <div className="game-pick">
-                {GAMES.map(g => {
-                  const Icon = g.icon;
-                  return (
-                    <button
-                      key={g.id}
-                      className={`game-pick-item ${form.gameId === g.id ? 'is-active' : ''}`}
-                      style={{ '--from': g.from }}
-                      onClick={() => setForm({ ...form, gameId: g.id })}
-                      title={g.name}
-                    >
-                      <span className="game-icon" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }}><Icon /></span>
-                    </button>
-                  );
-                })}
+                {GAMES.map(g => (
+                  <button
+                    key={g.id}
+                    className={`game-pick-item ${form.gameId === g.id ? 'is-active' : ''}`}
+                    style={{ '--from': g.from }}
+                    onClick={() => setForm({ ...form, gameId: g.id })}
+                    title={g.name}
+                  >
+                    <GameArt game={g} className="game-icon" />
+                  </button>
+                ))}
               </div>
               <span className="game-pick-name">{getGame(form.gameId).name}</span>
 

@@ -81,7 +81,7 @@
 }
 
 .side-item:hover .side-tooltip,
-.side-game:hover .side-tooltip,
+.side-game-link:hover .side-tooltip,
 .sidebar-me:hover .side-tooltip {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
@@ -97,21 +97,18 @@
 
 .sidebar-games { display: flex; flex-direction: column; gap: 10px; flex: 1; }
 
+.side-game-link { position: relative; display: block; }
+
 .side-game {
-  position: relative;
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 22px;
-  color: #fff;
   transition: border-radius 0.25s, transform 0.2s;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
-.side-game:hover { border-radius: 14px; transform: translateY(-1px); }
+.side-game-link:hover .side-game { border-radius: 14px; transform: translateY(-1px); }
 
 .sidebar-me {
   position: relative;

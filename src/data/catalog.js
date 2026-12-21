@@ -7,17 +7,20 @@ import {
   FaBookOpen, FaCompass, FaDumbbell, FaMedal, FaUserFriends,
 } from 'react-icons/fa';
 
+const steam = (appId) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
+const local = (id) => `${process.env.PUBLIC_URL}/games/${id}.jpg`;
+
 export const GAMES = [
-  { id: 'valorant', name: 'Valorant', genre: 'Tactical FPS', online: 2431, icon: GiPistolGun, from: '#ff4655', to: '#5c0d1a' },
-  { id: 'genshin', name: 'Genshin Impact', genre: 'Action RPG', online: 1822, icon: GiMagicSwirl, from: '#5b8af5', to: '#1b2466' },
-  { id: 'mlbb', name: 'Mobile Legends', genre: 'MOBA', online: 3104, icon: GiCrossedSwords, from: '#ff9800', to: '#6b2a00' },
-  { id: 'minecraft', name: 'Minecraft', genre: 'Sandbox', online: 1530, icon: GiMining, from: '#5fbf3a', to: '#1a420f' },
-  { id: 'fortnite', name: 'Fortnite', genre: 'Battle Royale', online: 2012, icon: GiRocket, from: '#00c2e8', to: '#33108f' },
-  { id: 'lol', name: 'League of Legends', genre: 'MOBA', online: 2720, icon: GiCastle, from: '#d4a843', to: '#0a2d36' },
-  { id: 'apex', name: 'Apex Legends', genre: 'Battle Royale', online: 1675, icon: GiTargetShot, from: '#e33b3b', to: '#360909' },
-  { id: 'rocketleague', name: 'Rocket League', genre: 'Sports', online: 980, icon: GiRaceCar, from: '#2f8cff', to: '#3d1a00' },
-  { id: 'eafc', name: 'EA Sports FC', genre: 'Sports', online: 1410, icon: GiSoccerBall, from: '#21d07a', to: '#062b1a' },
-  { id: 'eldenring', name: 'Elden Ring', genre: 'Souls-like', online: 760, icon: GiSwordman, from: '#c9a86a', to: '#231a0c' },
+  { id: 'valorant', name: 'Valorant', genre: 'Tactical FPS', online: 2431, icon: GiPistolGun, image: local('valorant'), from: '#ff4655', to: '#5c0d1a' },
+  { id: 'genshin', name: 'Genshin Impact', genre: 'Action RPG', online: 1822, icon: GiMagicSwirl, image: local('genshin'), from: '#5b8af5', to: '#1b2466' },
+  { id: 'mlbb', name: 'Mobile Legends', genre: 'MOBA', online: 3104, icon: GiCrossedSwords, image: local('mlbb'), from: '#ff9800', to: '#6b2a00' },
+  { id: 'minecraft', name: 'Minecraft', genre: 'Sandbox', online: 1530, icon: GiMining, image: local('minecraft'), from: '#5fbf3a', to: '#1a420f' },
+  { id: 'fortnite', name: 'Fortnite', genre: 'Battle Royale', online: 2012, icon: GiRocket, image: local('fortnite'), from: '#00c2e8', to: '#33108f' },
+  { id: 'lol', name: 'League of Legends', genre: 'MOBA', online: 2720, icon: GiCastle, image: local('lol'), from: '#d4a843', to: '#0a2d36' },
+  { id: 'apex', name: 'Apex Legends', genre: 'Battle Royale', online: 1675, icon: GiTargetShot, image: steam(1172470), from: '#e33b3b', to: '#360909' },
+  { id: 'rocketleague', name: 'Rocket League', genre: 'Sports', online: 980, icon: GiRaceCar, image: steam(252950), from: '#2f8cff', to: '#3d1a00' },
+  { id: 'eafc', name: 'EA Sports FC', genre: 'Sports', online: 1410, icon: GiSoccerBall, image: steam(2669320), from: '#21d07a', to: '#062b1a' },
+  { id: 'eldenring', name: 'Elden Ring', genre: 'Souls-like', online: 760, icon: GiSwordman, image: steam(1245620), from: '#c9a86a', to: '#231a0c' },
 ];
 
 export const getGame = (id) => GAMES.find(g => g.id === id) || GAMES[0];

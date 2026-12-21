@@ -66,6 +66,8 @@
 .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
 
 .chat-head {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -73,6 +75,19 @@
   background: linear-gradient(90deg, color-mix(in srgb, var(--from) 28%, transparent), transparent 70%);
   border-bottom: 1px solid var(--border);
 }
+
+.chat-head-backdrop {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.22;
+  filter: blur(2px) saturate(1.2);
+  mask-image: linear-gradient(90deg, #000, transparent 80%);
+  pointer-events: none;
+}
+
+.chat-head > *:not(.chat-head-backdrop) { position: relative; }
 
 .chat-back { display: none; font-size: 1.1rem; color: var(--text-2); }
 .chat-head-icon { width: 46px; height: 46px; font-size: 24px; box-shadow: 0 8px 24px -8px var(--from); }

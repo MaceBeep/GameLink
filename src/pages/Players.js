@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { FaSearch, FaUserPlus, FaUserCheck, FaComments, FaTrophy, FaTimes, FaUsers } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
+import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import { PLATFORMS, PLAY_STYLES, PLAYERS, getGame, getPlatform } from '../data/catalog';
 import './Players.css';
@@ -139,10 +140,9 @@ function Players() {
                 <div className="pcard-games">
                   {player.games.map(id => {
                     const g = getGame(id);
-                    const Icon = g.icon;
                     return (
                       <span key={id} className="pcard-game" title={g.name}>
-                        <span className="game-icon" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }}><Icon /></span>
+                        <GameArt game={g} className="game-icon" />
                         {g.name}
                       </span>
                     );

@@ -131,7 +131,7 @@
   text-align: left;
 }
 
-.pcard-game .game-icon { width: 28px; height: 28px; font-size: 15px; }
+.pcard-game .game-icon { width: 56px; height: 26px; border-radius: 6px; font-size: 15px; }
 
 .pcard-actions { width: 100%; display: flex; gap: 8px; padding: 14px 14px 0; }
 .pcard-actions .btn:first-child { flex: 1; }

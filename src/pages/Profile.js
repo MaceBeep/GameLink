@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   FaEdit, FaSave, FaTimes, FaGamepad, FaChartLine, FaClock, FaUserFriends,
-  FaBolt, FaLock, FaCheck, FaPalette, FaTrophy,
+  FaBolt, FaLock, FaCheck, FaPalette, FaTrophy, FaCamera, FaTrash, FaImage, FaExclamationTriangle,
 } from 'react-icons/fa';
 import {
   GiTrophyCup, GiCrown, GiDiamondTrophy, GiLaurelsTrophy, GiShield, GiFlame,
@@ -10,8 +10,10 @@ import {
 } from 'react-icons/gi';
 import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
+import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, getGame } from '../data/catalog';
+import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES } from '../data/catalog';
+import { cropImage } from '../utils/image';
 import './Profile.css';
 
 const PROFILE_STATS = [
@@ -49,8 +51,30 @@ function Profile() {
   const { user, setUser, notify } = useApp();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(user);
+  const avatarInput = useRef(null);
+  const bannerInput = useRef(null);
 
   const view = editing ? draft : user;
+
+  const applyImage = (field, value, message) => {
+    if (editing) {
+      setDraft(d => ({ ...d, [field]: value }));
+    } else {
+      setUser(u => ({ ...u, [field]: value }));
+      notify(message, FaImage);
+    }
+  };
+
+  const upload = async (e, field, size, message) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      applyImage(field, await cropImage(file, size), message);
+    } catch (err) {
+      notify(err.message, FaExclamationTriangle);
+    }
+  };
   const xpPct = Math.round((user.xp / user.xpNext) * 100);
   const unlocked = ACHIEVEMENTS.filter(a => a.unlocked).length;
 
@@ -71,20 +95,38 @@ function Profile() {
   return (
     <PageMotion>
       <section className="profile-hero glass">
+        <input ref={avatarInput} type="file" accept="image/*" hidden onChange={e => upload(e, 'avatar', { width: 256, height: 256 }, 'Profile picture updated')} />
+        <input ref={bannerInput} type="file" accept="image/*" hidden onChange={e => upload(e, 'banner', { width: 1500, height: 340 }, 'Banner updated')} />
+
         <div
           className="profile-banner"
           style={{ background: `linear-gradient(120deg, ${view.colors[0]}, ${view.colors[1]})` }}
         >
-          <div className="banner-pattern" />
-          {view.games.slice(0, 3).map((id, i) => {
-            const Icon = getGame(id).icon;
-            return <Icon key={id} className={`banner-icon banner-icon--${i}`} />;
-          })}
+          {view.banner ? <img className="banner-img" src={view.banner} alt="" /> : <div className="banner-pattern" />}
+          <div className="banner-tools">
+            <button className="media-btn" onClick={() => bannerInput.current.click()}>
+              <FaImage /> {view.banner ? 'Change banner' : 'Upload banner'}
+            </button>
+            {view.banner && (
+              <button className="media-btn" onClick={() => applyImage('banner', null, 'Banner removed')} aria-label="Remove banner">
+                <FaTrash />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="profile-main">
           <div className="profile-avatar">
-            <Avatar name={view.username} colors={view.colors} size={112} status={view.status} />
+            <Avatar name={view.username} colors={view.colors} size={112} status={view.status} src={view.avatar} />
+            <button className="avatar-edit" onClick={() => avatarInput.current.click()} aria-label="Change profile picture">
+              <FaCamera />
+              <span>Change</span>
+            </button>
+            {view.avatar && (
+              <button className="avatar-remove" onClick={() => applyImage('avatar', null, 'Profile picture removed')} aria-label="Remove profile picture">
+                <FaTrash />
+              </button>
+            )}
             <span className="level-badge"><FaBolt /> {user.level}</span>
           </div>
 
@@ -237,7 +279,6 @@ function Profile() {
       </div>
       <section className="my-games">
         {GAMES.filter(g => editing || view.games.includes(g.id)).map(g => {
-          const Icon = g.icon;
           const on = view.games.includes(g.id);
           return (
             <motion.button
@@ -248,7 +289,7 @@ function Profile() {
               whileHover={{ y: -4 }}
               onClick={() => editing && setDraft({ ...draft, games: toggle(draft.games, g.id) })}
             >
-              <span className="my-game-icon"><Icon /></span>
+              <GameArt game={g} className="my-game-cover" iconClassName="my-game-fallback" />
               <span className="my-game-name">{g.name}</span>
               <span className="my-game-genre">{g.genre}</span>
               {editing && <span className="my-game-check">{on ? <FaCheck /> : null}</span>}

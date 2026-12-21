@@ -1,6 +1,6 @@
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaCheckCircle } from 'react-icons/fa';
+import { FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 
 const AppContext = createContext(null);
 
@@ -15,10 +15,23 @@ const DEFAULT_USER = {
   platforms: ['pc', 'mobile'],
   playStyles: ['Competitive', 'Social'],
   games: ['valorant', 'genshin', 'mlbb'],
+  avatar: null,
+  banner: null,
+};
+
+const STORAGE_KEY = 'forgelink:user';
+
+const loadUser = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return saved ? { ...DEFAULT_USER, ...saved } : DEFAULT_USER;
+  } catch {
+    return DEFAULT_USER;
+  }
 };
 
 export function AppProvider({ children }) {
-  const [user, setUser] = useState(DEFAULT_USER);
+  const [user, setUser] = useState(loadUser);
   const [toasts, setToasts] = useState([]);
 
   const notify = useCallback((text, Icon = FaCheckCircle) => {
@@ -26,6 +39,14 @@ export function AppProvider({ children }) {
     setToasts(t => [...t, { id, text, Icon }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3200);
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    } catch {
+      notify('Images too large to keep after refresh', FaExclamationTriangle);
+    }
+  }, [user, notify]);
 
   return (
     <AppContext.Provider value={{ user, setUser, notify }}>
