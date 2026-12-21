@@ -1,116 +1,308 @@
-import React, { useState } from 'react';
-import { FaGamepad, FaPaperPlane, FaUsers, FaArrowLeft } from 'react-icons/fa';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  FaHashtag, FaPaperPlane, FaSmile, FaSearch, FaUsers, FaArrowLeft, FaVolumeUp, FaImage, FaBullhorn,
+} from 'react-icons/fa';
+import PageMotion from '../components/PageMotion';
+import Avatar from '../components/Avatar';
+import { useApp } from '../context/AppContext';
+import { GAMES, PLAYERS, getGame } from '../data/catalog';
 import './GameRooms.css';
 
-const ROOMS = [
-  { id: 1, name: 'Valorant', members: 234, color: '#ff4655', messages: [
-    { user: 'AceSniper', text: 'Anyone for ranked?', time: '2m ago' },
-    { user: 'PhoenixMain', text: 'I\'m down, what rank?', time: '1m ago' },
-  ]},
-  { id: 2, name: 'Genshin Impact', members: 189, color: '#5b8af5', messages: [
-    { user: 'AdventureRank55', text: 'Need help with Spiral Abyss floor 12', time: '5m ago' },
-    { user: 'Zhongli_Main', text: 'I can help! Add me', time: '3m ago' },
-  ]},
-  { id: 3, name: 'MLBB', members: 312, color: '#ff9800', messages: [
-    { user: 'MythicGrinder', text: 'LF jungler for ranked push', time: '1m ago' },
-  ]},
-  { id: 4, name: 'Minecraft', members: 156, color: '#56ab2f', messages: [
-    { user: 'BlockBuilder', text: 'Just started a new survival server!', time: '8m ago' },
-    { user: 'RedstonePro', text: 'IP?', time: '7m ago' },
-    { user: 'BlockBuilder', text: 'DM me for the link', time: '6m ago' },
-  ]},
-  { id: 5, name: 'Fortnite', members: 201, color: '#00b4d8', messages: [] },
-  { id: 6, name: 'League of Legends', members: 278, color: '#c89b3c', messages: [] },
-  { id: 7, name: 'Apex Legends', members: 167, color: '#da292a', messages: [] },
-  { id: 8, name: 'CS2', members: 245, color: '#de9b35', messages: [] },
+const CHANNELS = [
+  { id: 'general', icon: FaHashtag, label: 'general' },
+  { id: 'lfg', icon: FaBullhorn, label: 'looking-for-group' },
+  { id: 'clips', icon: FaImage, label: 'clips-and-highlights' },
+  { id: 'voice', icon: FaVolumeUp, label: 'Squad Voice' },
 ];
 
-function GameRooms() {
-  const [activeRoom, setActiveRoom] = useState(null);
-  const [message, setMessage] = useState('');
-  const [roomMessages, setRoomMessages] = useState(
-    ROOMS.reduce((acc, room) => ({ ...acc, [room.id]: room.messages }), {})
-  );
+const QUICK_EMOJIS = ['🔥', '😂', '👍', '💀', 'GG', '🎯', '❤️', '😎'];
+const REPLIES = ['Let\'s gooo', 'GG that was clean', 'I\'m down, add me', 'What rank are you?', 'Bro that\'s insane 💀', 'Queue up in 5?', 'Need one more for full squad', 'Facts 🔥'];
+const UNREAD = { valorant: 4, mlbb: 12, apex: 2, lol: 7 };
 
-  const sendMessage = () => {
-    if (!message.trim() || !activeRoom) return;
-    setRoomMessages(prev => ({
-      ...prev,
-      [activeRoom.id]: [...prev[activeRoom.id], { user: 'You', text: message, time: 'now' }],
-    }));
-    setMessage('');
+const clock = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+let msgId = 1000;
+
+const seed = (gameId) => {
+  const game = getGame(gameId);
+  const crew = PLAYERS.filter(p => p.games.includes(gameId));
+  const cast = crew.length ? crew : PLAYERS.slice(0, 3);
+  const lines = [
+    `Anyone up for ${game.name} tonight?`,
+    'Just hit a new personal best 🔥',
+    'Looking for 2 more, chill vibes only',
+    'GG everyone, that last match was wild',
+  ];
+  return lines.map((text, i) => ({
+    id: `${gameId}-${i}`,
+    author: cast[i % cast.length],
+    text,
+    time: clock(new Date(Date.now() - (lines.length - i) * 4 * 60000)),
+    reactions: i === 1 ? { '🔥': 5, '😎': 2 } : i === 3 ? { GG: 3 } : {},
+    mine: [],
+  }));
+};
+
+function GameRooms() {
+  const { user } = useApp();
+  const [params, setParams] = useSearchParams();
+  const activeId = params.get('game') || GAMES[0].id;
+  const game = getGame(activeId);
+  const GameIcon = game.icon;
+
+  const [channel, setChannel] = useState('general');
+  const [threads, setThreads] = useState({});
+  const [draft, setDraft] = useState('');
+  const [typing, setTyping] = useState(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const [roomSearch, setRoomSearch] = useState('');
+  const [unread, setUnread] = useState(UNREAD);
+  const [mobileChat, setMobileChat] = useState(Boolean(params.get('game')));
+  const endRef = useRef(null);
+  const timers = useRef([]);
+
+  const key = `${activeId}:${channel}`;
+  const messages = threads[key] ?? (channel === 'general' ? seed(activeId) : []);
+
+  useEffect(() => {
+    setThreads(t => (t[key] ? t : { ...t, [key]: channel === 'general' ? seed(activeId) : [] }));
+    setUnread(u => ({ ...u, [activeId]: 0 }));
+  }, [key, activeId, channel]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages.length, typing]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const members = useMemo(() => {
+    const players = PLAYERS.filter(p => p.games.includes(activeId));
+    const others = PLAYERS.filter(p => !p.games.includes(activeId)).slice(0, 4);
+    return [...players, ...others];
+  }, [activeId]);
+
+  const rooms = GAMES.filter(g => g.name.toLowerCase().includes(roomSearch.toLowerCase()));
+
+  const openRoom = (id) => {
+    setParams({ game: id });
+    setChannel('general');
+    setTyping(null);
+    setMobileChat(true);
   };
 
-  const room = activeRoom;
+  const pushMessage = (targetKey, msg) => {
+    setThreads(t => ({ ...t, [targetKey]: [...(t[targetKey] || []), msg] }));
+  };
+
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    const me = { name: user.username, colors: user.colors, status: user.status, level: user.level, isMe: true };
+    pushMessage(key, { id: msgId++, author: me, text, time: clock(), reactions: {}, mine: [] });
+    setDraft('');
+    setEmojiOpen(false);
+
+    const responder = members[Math.floor(Math.random() * members.length)];
+    const targetKey = key;
+    timers.current.push(setTimeout(() => setTyping(responder), 700));
+    timers.current.push(setTimeout(() => {
+      setTyping(null);
+      pushMessage(targetKey, {
+        id: msgId++,
+        author: responder,
+        text: REPLIES[Math.floor(Math.random() * REPLIES.length)],
+        time: clock(),
+        reactions: {},
+        mine: [],
+      });
+    }, 2300));
+  };
+
+  const react = (id, emoji) => {
+    setThreads(t => ({
+      ...t,
+      [key]: (t[key] || messages).map(m => {
+        if (m.id !== id) return m;
+        const had = m.mine.includes(emoji);
+        const count = (m.reactions[emoji] || 0) + (had ? -1 : 1);
+        const reactions = { ...m.reactions, [emoji]: count };
+        if (count <= 0) delete reactions[emoji];
+        return { ...m, reactions, mine: had ? m.mine.filter(e => e !== emoji) : [...m.mine, emoji] };
+      }),
+    }));
+  };
+
+  const channelInfo = CHANNELS.find(c => c.id === channel);
 
   return (
-    <div className="rooms-page">
-      <div className={`rooms-sidebar ${room ? 'hidden-mobile' : ''}`}>
-        <h2>Game Rooms</h2>
-        <div className="rooms-list">
-          {ROOMS.map(r => (
-            <button
-              key={r.id}
-              className={`room-item ${room?.id === r.id ? 'active' : ''}`}
-              onClick={() => setActiveRoom(r)}
-            >
-              <div className="room-icon" style={{ background: `${r.color}22`, color: r.color }}>
-                <FaGamepad />
-              </div>
-              <div className="room-meta">
-                <span className="room-name">{r.name}</span>
-                <span className="room-members"><FaUsers /> {r.members}</span>
-              </div>
+    <PageMotion className="rooms">
+      <aside className={`rooms-list ${mobileChat ? 'm-hide' : ''}`}>
+        <div className="rooms-search">
+          <FaSearch />
+          <input placeholder="Find a room" value={roomSearch} onChange={e => setRoomSearch(e.target.value)} />
+        </div>
+        <div className="rooms-scroll">
+          {rooms.map(g => {
+            const Icon = g.icon;
+            const count = unread[g.id] || 0;
+            return (
+              <button
+                key={g.id}
+                className={`room-row ${g.id === activeId ? 'is-active' : ''}`}
+                onClick={() => openRoom(g.id)}
+              >
+                <span className="game-icon room-row-icon" style={{ background: `linear-gradient(135deg, ${g.from}, ${g.to})` }}>
+                  <Icon />
+                </span>
+                <span className="room-row-body">
+                  <span className="room-row-name">{g.name}</span>
+                  <span className="room-row-sub"><span className="pulse-dot" /> {g.online.toLocaleString()} online</span>
+                </span>
+                {count > 0 && g.id !== activeId && <span className="room-unread">{count}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      <section className={`chat ${mobileChat ? '' : 'm-hide'}`}>
+        <header className="chat-head" style={{ '--from': game.from, '--to': game.to }}>
+          <button className="chat-back" onClick={() => setMobileChat(false)} aria-label="Back"><FaArrowLeft /></button>
+          <span className="game-icon chat-head-icon" style={{ background: `linear-gradient(135deg, ${game.from}, ${game.to})` }}>
+            <GameIcon />
+          </span>
+          <div className="chat-head-text">
+            <h3>{game.name}</h3>
+            <span><FaUsers /> {game.online.toLocaleString()} online · {game.genre}</span>
+          </div>
+        </header>
+
+        <nav className="channels">
+          {CHANNELS.map(({ id, icon: Icon, label }) => (
+            <button key={id} className={`channel ${channel === id ? 'is-active' : ''}`} onClick={() => { setChannel(id); setTyping(null); }}>
+              {channel === id && <motion.span layoutId="channel-pill" className="channel-pill" />}
+              <Icon /> <span>{label}</span>
             </button>
           ))}
-        </div>
-      </div>
+        </nav>
 
-      <div className={`chat-area ${!room ? 'hidden-mobile' : ''}`}>
-        {room ? (
-          <>
-            <div className="chat-header">
-              <button className="back-btn" onClick={() => setActiveRoom(null)}>
-                <FaArrowLeft />
-              </button>
-              <div className="room-icon" style={{ background: `${room.color}22`, color: room.color }}>
-                <FaGamepad />
+        <div className="chat-scroll">
+          {channel === 'voice' ? (
+            <div className="voice-room">
+              <div className="voice-grid">
+                {members.filter(m => m.status !== 'offline').slice(0, 5).map((m, i) => (
+                  <div key={m.id} className={`voice-tile ${i === 1 ? 'is-speaking' : ''}`}>
+                    <Avatar name={m.name} colors={m.colors} size={64} />
+                    <span>{m.name}</span>
+                  </div>
+                ))}
               </div>
-              <div>
-                <h3>{room.name}</h3>
-                <span className="member-count">{room.members} members</span>
-              </div>
+              <p className="voice-note"><FaVolumeUp /> Voice chat is coming soon. This is a preview of the lobby.</p>
             </div>
-            <div className="chat-messages">
-              {roomMessages[room.id]?.map((msg, i) => (
-                <div key={i} className={`message ${msg.user === 'You' ? 'own' : ''}`}>
-                  <span className="msg-user">{msg.user}</span>
-                  <span className="msg-text">{msg.text}</span>
-                  <span className="msg-time">{msg.time}</span>
-                </div>
+          ) : messages.length === 0 ? (
+            <div className="chat-empty">
+              <span className="chat-empty-icon"><channelInfo.icon /></span>
+              <h4>Welcome to #{channelInfo.label}</h4>
+              <p>Nobody has posted here yet. Be the first!</p>
+            </div>
+          ) : (
+            <AnimatePresence initial={false}>
+              {messages.map(m => (
+                <motion.div
+                  key={m.id}
+                  className={`msg ${m.author.isMe ? 'is-me' : ''}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <Avatar name={m.author.name} colors={m.author.colors} size={40} />
+                  <div className="msg-body">
+                    <div className="msg-meta">
+                      <span className="msg-author">{m.author.name}</span>
+                      {m.author.level && <span className="msg-level">LV {m.author.level}</span>}
+                      <span className="msg-time">{m.time}</span>
+                    </div>
+                    <p className="msg-text">{m.text}</p>
+                    {Object.keys(m.reactions).length > 0 && (
+                      <div className="msg-reactions">
+                        {Object.entries(m.reactions).map(([emoji, count]) => (
+                          <button
+                            key={emoji}
+                            className={`reaction ${m.mine.includes(emoji) ? 'is-mine' : ''}`}
+                            onClick={() => react(m.id, emoji)}
+                          >
+                            {emoji} <b>{count}</b>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="msg-tools">
+                    {QUICK_EMOJIS.slice(0, 4).map(e => (
+                      <button key={e} onClick={() => react(m.id, e)}>{e}</button>
+                    ))}
+                  </div>
+                </motion.div>
               ))}
-              {roomMessages[room.id]?.length === 0 && (
-                <div className="empty-chat">No messages yet. Start the conversation!</div>
+            </AnimatePresence>
+          )}
+          <AnimatePresence>
+            {typing && channel !== 'voice' && (
+              <motion.div className="typing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <span className="typing-dots"><i /><i /><i /></span>
+                <b>{typing.name}</b> is typing...
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <div ref={endRef} />
+        </div>
+
+        {channel !== 'voice' && (
+          <div className="composer">
+            <AnimatePresence>
+              {emojiOpen && (
+                <motion.div className="emoji-pop" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+                  {QUICK_EMOJIS.map(e => (
+                    <button key={e} onClick={() => setDraft(d => `${d}${d && !d.endsWith(' ') ? ' ' : ''}${e} `)}>{e}</button>
+                  ))}
+                </motion.div>
               )}
-            </div>
-            <div className="chat-input">
-              <input
-                placeholder={`Message ${room.name}...`}
-                value={message}
-                onChange={e => setMessage(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && sendMessage()}
-              />
-              <button onClick={sendMessage}><FaPaperPlane /></button>
-            </div>
-          </>
-        ) : (
-          <div className="no-room">
-            <FaGamepad className="no-room-icon" />
-            <h3>Select a room to start chatting</h3>
+            </AnimatePresence>
+            <button className="composer-btn" onClick={() => setEmojiOpen(o => !o)} aria-label="Emoji"><FaSmile /></button>
+            <input
+              placeholder={`Message #${channelInfo.label}`}
+              value={draft}
+              onChange={e => setDraft(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && send()}
+            />
+            <motion.button className="composer-send" whileTap={{ scale: 0.9 }} onClick={send} disabled={!draft.trim()} aria-label="Send">
+              <FaPaperPlane />
+            </motion.button>
           </div>
         )}
-      </div>
-    </div>
+      </section>
+
+      <aside className="members">
+        <h4>Members · {members.length}</h4>
+        {['online', 'ingame', 'away', 'dnd', 'offline'].map(status => {
+          const group = members.filter(m => m.status === status);
+          if (!group.length) return null;
+          return (
+            <div key={status} className="member-group">
+              {group.map(m => (
+                <div key={m.id} className={`member ${status === 'offline' ? 'is-off' : ''}`}>
+                  <Avatar name={m.name} colors={m.colors} size={34} status={m.status} />
+                  <div className="member-body">
+                    <span className="member-name">{m.name}</span>
+                    <span className="member-sub">{status === 'ingame' ? `Playing ${getGame(m.games[0]).name}` : m.rank}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </aside>
+    </PageMotion>
   );
 }
 

@@ -1,152 +1,262 @@
 import React, { useState } from 'react';
-import { FaGamepad, FaDesktop, FaPlaystation, FaXbox, FaMobileAlt, FaEdit, FaSave, FaTrophy } from 'react-icons/fa';
+import { motion } from 'framer-motion';
+import {
+  FaEdit, FaSave, FaTimes, FaGamepad, FaChartLine, FaClock, FaUserFriends,
+  FaBolt, FaLock, FaCheck, FaPalette, FaTrophy,
+} from 'react-icons/fa';
+import {
+  GiTrophyCup, GiCrown, GiDiamondTrophy, GiLaurelsTrophy, GiShield, GiFlame,
+  GiTreasureMap, GiStarMedal, GiSpellBook, GiAchievement,
+} from 'react-icons/gi';
+import PageMotion, { stagger, rise } from '../components/PageMotion';
+import Avatar from '../components/Avatar';
+import { useApp } from '../context/AppContext';
+import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, getGame } from '../data/catalog';
 import './Profile.css';
 
-const ALL_GAMES = [
-  'Valorant', 'Genshin Impact', 'MLBB', 'Minecraft', 'Fortnite',
-  'League of Legends', 'Apex Legends', 'PUBG', 'Dota 2', 'CS2',
-  'Call of Duty', 'Overwatch 2', 'Rocket League', 'GTA V', 'Roblox',
-  'Free Fire', 'Clash Royale', 'Among Us', 'Elden Ring', 'FIFA',
+const PROFILE_STATS = [
+  { label: 'Matches', value: '1,284', icon: FaGamepad, tint: '#8b5cf6' },
+  { label: 'Win Rate', value: '58%', icon: FaChartLine, tint: '#22c55e' },
+  { label: 'Hours Played', value: '912', icon: FaClock, tint: '#22d3ee' },
+  { label: 'Friends', value: '86', icon: FaUserFriends, tint: '#ec4899' },
 ];
 
-const PLATFORMS = [
-  { id: 'pc', label: 'PC', icon: <FaDesktop /> },
-  { id: 'playstation', label: 'PlayStation', icon: <FaPlaystation /> },
-  { id: 'xbox', label: 'Xbox', icon: <FaXbox /> },
-  { id: 'mobile', label: 'Mobile', icon: <FaMobileAlt /> },
+const ACHIEVEMENTS = [
+  { name: 'First Blood', desc: 'Win your first squad match', icon: GiTrophyCup, color: '#fbbf24', unlocked: true },
+  { name: 'Squad Leader', desc: 'Create 10 LFG posts that filled up', icon: GiCrown, color: '#f97316', unlocked: true },
+  { name: 'On Fire', desc: 'Win 7 matches in a row', icon: GiFlame, color: '#ef4444', unlocked: true },
+  { name: 'Guardian', desc: 'Play 50 matches as support', icon: GiShield, color: '#22d3ee', unlocked: true },
+  { name: 'Rising Star', desc: 'Reach level 20', icon: GiStarMedal, color: '#a855f7', unlocked: true },
+  { name: 'Explorer', desc: 'Join rooms for 5 different games', icon: GiTreasureMap, color: '#22c55e', unlocked: true },
+  { name: 'Diamond Hands', desc: 'Reach Diamond rank in any game', icon: GiDiamondTrophy, color: '#60a5fa', unlocked: false },
+  { name: 'Champion', desc: 'Win a ForgeLink tournament', icon: GiLaurelsTrophy, color: '#fbbf24', unlocked: false },
+  { name: 'Lore Master', desc: 'Finish 10 story campaigns', icon: GiSpellBook, color: '#c084fc', unlocked: false },
+  { name: 'Completionist', desc: 'Unlock every achievement', icon: GiAchievement, color: '#f472b6', unlocked: false },
 ];
 
-const PLAY_STYLES = ['Casual', 'Competitive', 'Speedrunner', 'Story Lover', 'Explorer', 'Grinder', 'Completionist', 'Social'];
+const THEMES = [
+  ['#7c3aed', '#ec4899'],
+  ['#22d3ee', '#3b82f6'],
+  ['#f97316', '#ef4444'],
+  ['#22c55e', '#0d9488'],
+  ['#fbbf24', '#f97316'],
+  ['#64748b', '#0f172a'],
+];
+
+const toggle = (list, value) => (list.includes(value) ? list.filter(v => v !== value) : [...list, value]);
 
 function Profile() {
+  const { user, setUser, notify } = useApp();
   const [editing, setEditing] = useState(false);
-  const [profile, setProfile] = useState({
-    username: 'GamerTag123',
-    bio: 'Just a gamer looking for good vibes and great teammates.',
-    status: 'Looking to play',
-    games: ['Valorant', 'Genshin Impact', 'Minecraft'],
-    platforms: ['pc', 'mobile'],
-    playStyles: ['Casual', 'Social'],
-    rank: 'Diamond',
-  });
+  const [draft, setDraft] = useState(user);
 
-  const toggleGame = (game) => {
-    setProfile(prev => ({
-      ...prev,
-      games: prev.games.includes(game)
-        ? prev.games.filter(g => g !== game)
-        : [...prev.games, game],
-    }));
+  const view = editing ? draft : user;
+  const xpPct = Math.round((user.xp / user.xpNext) * 100);
+  const unlocked = ACHIEVEMENTS.filter(a => a.unlocked).length;
+
+  const startEdit = () => { setDraft(user); setEditing(true); };
+  const cancel = () => setEditing(false);
+  const save = () => {
+    setUser({ ...draft, username: draft.username.trim() || user.username });
+    setEditing(false);
+    notify('Profile saved', FaCheck);
   };
 
-  const togglePlatform = (id) => {
-    setProfile(prev => ({
-      ...prev,
-      platforms: prev.platforms.includes(id)
-        ? prev.platforms.filter(p => p !== id)
-        : [...prev.platforms, id],
-    }));
-  };
-
-  const toggleStyle = (style) => {
-    setProfile(prev => ({
-      ...prev,
-      playStyles: prev.playStyles.includes(style)
-        ? prev.playStyles.filter(s => s !== style)
-        : [...prev.playStyles, style],
-    }));
+  const setStatus = (status) => {
+    setUser(u => ({ ...u, status }));
+    setDraft(d => ({ ...d, status }));
+    notify(`Status set to ${STATUSES.find(s => s.id === status).label}`, FaBolt);
   };
 
   return (
-    <div className="profile-page">
-      <div className="profile-header">
-        <div className="avatar">
-          <FaGamepad />
+    <PageMotion>
+      <section className="profile-hero glass">
+        <div
+          className="profile-banner"
+          style={{ background: `linear-gradient(120deg, ${view.colors[0]}, ${view.colors[1]})` }}
+        >
+          <div className="banner-pattern" />
+          {view.games.slice(0, 3).map((id, i) => {
+            const Icon = getGame(id).icon;
+            return <Icon key={id} className={`banner-icon banner-icon--${i}`} />;
+          })}
         </div>
-        <div className="profile-info">
-          {editing ? (
-            <input
-              className="edit-input username-input"
-              value={profile.username}
-              onChange={e => setProfile({ ...profile, username: e.target.value })}
-            />
-          ) : (
-            <h1>{profile.username}</h1>
-          )}
-          <div className="status-badge">
-            <span className="online-dot" /> {profile.status}
+
+        <div className="profile-main">
+          <div className="profile-avatar">
+            <Avatar name={view.username} colors={view.colors} size={112} status={view.status} />
+            <span className="level-badge"><FaBolt /> {user.level}</span>
+          </div>
+
+          <div className="profile-id">
+            {editing ? (
+              <input
+                className="input name-input"
+                value={draft.username}
+                maxLength={20}
+                onChange={e => setDraft({ ...draft, username: e.target.value })}
+              />
+            ) : (
+              <h1>{user.username}</h1>
+            )}
+            {editing ? (
+              <input
+                className="input"
+                value={draft.tagline}
+                maxLength={80}
+                onChange={e => setDraft({ ...draft, tagline: e.target.value })}
+              />
+            ) : (
+              <p className="tagline">{user.tagline}</p>
+            )}
+            <div className="status-row">
+              {STATUSES.map(s => (
+                <button
+                  key={s.id}
+                  className={`status-chip ${user.status === s.id ? 'is-active' : ''}`}
+                  onClick={() => setStatus(s.id)}
+                >
+                  <span className={`dot status--${s.id}`} /> {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="profile-buttons">
+            {editing ? (
+              <>
+                <button className="btn btn--ghost" onClick={cancel}><FaTimes /> Cancel</button>
+                <button className="btn btn--primary" onClick={save}><FaSave /> Save</button>
+              </>
+            ) : (
+              <button className="btn btn--ghost" onClick={startEdit}><FaEdit /> Edit Profile</button>
+            )}
           </div>
         </div>
-        <button className="btn-edit" onClick={() => setEditing(!editing)}>
-          {editing ? <><FaSave /> Save</> : <><FaEdit /> Edit</>}
-        </button>
+
+        {editing && (
+          <div className="theme-picker">
+            <span><FaPalette /> Profile color</span>
+            {THEMES.map(t => (
+              <button
+                key={t.join()}
+                className={`theme-swatch ${draft.colors.join() === t.join() ? 'is-active' : ''}`}
+                style={{ background: `linear-gradient(135deg, ${t[0]}, ${t[1]})` }}
+                onClick={() => setDraft({ ...draft, colors: t })}
+                aria-label="Choose color"
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="profile-top">
+        <div className="xp-card glass">
+          <div className="xp-head">
+            <span className="xp-title"><FaBolt /> Level {user.level}</span>
+            <span className="xp-nums">{user.xp.toLocaleString()} / {user.xpNext.toLocaleString()} XP</span>
+          </div>
+          <div className="xp-bar">
+            <motion.div className="xp-bar-fill" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
+          </div>
+          <span className="xp-hint">{(user.xpNext - user.xp).toLocaleString()} XP to Level {user.level + 1}</span>
+        </div>
+
+        <motion.div className="pstats" variants={stagger} initial="hidden" animate="show">
+          {PROFILE_STATS.map(({ label, value, icon: Icon, tint }) => (
+            <motion.div key={label} className="pstat glass" variants={rise}>
+              <span className="pstat-icon" style={{ color: tint, background: `${tint}22` }}><Icon /></span>
+              <span className="pstat-value">{value}</span>
+              <span className="pstat-label">{label}</span>
+            </motion.div>
+          ))}
+        </motion.div>
+      </section>
+
+      <div className="section-head">
+        <h3 className="section-title"><FaTrophy /> Achievements</h3>
+        <span className="ach-count">{unlocked} / {ACHIEVEMENTS.length} unlocked</span>
       </div>
+      <motion.section className="achievements" variants={stagger} initial="hidden" animate="show">
+        {ACHIEVEMENTS.map(({ name, desc, icon: Icon, color, unlocked: isOn }) => (
+          <motion.div
+            key={name}
+            className={`badge ${isOn ? '' : 'is-locked'}`}
+            variants={rise}
+            whileHover={{ y: -6, rotate: isOn ? -3 : 0 }}
+            style={{ '--c': color }}
+          >
+            <div className="badge-hex">
+              <Icon />
+              {!isOn && <FaLock className="badge-lock" />}
+            </div>
+            <span className="badge-name">{name}</span>
+            <span className="badge-tip">{desc}</span>
+          </motion.div>
+        ))}
+      </motion.section>
 
-      <div className="profile-grid">
-        <div className="profile-card">
-          <h3>About</h3>
-          {editing ? (
-            <textarea
-              className="edit-input bio-input"
-              value={profile.bio}
-              onChange={e => setProfile({ ...profile, bio: e.target.value })}
-            />
-          ) : (
-            <p className="bio">{profile.bio}</p>
-          )}
+      <section className="profile-cols">
+        <div className="glass panel">
+          <h3 className="section-title small">Platforms</h3>
+          <div className="platform-grid">
+            {PLATFORMS.map(({ id, label, icon: Icon }) => {
+              const on = view.platforms.includes(id);
+              return (
+                <button
+                  key={id}
+                  className={`platform-tile ${on ? 'is-on' : ''} ${editing ? 'is-editable' : ''}`}
+                  onClick={() => editing && setDraft({ ...draft, platforms: toggle(draft.platforms, id) })}
+                >
+                  <Icon />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="profile-card">
-          <h3><FaTrophy /> Rank</h3>
-          <div className="rank-display">{profile.rank}</div>
-        </div>
-
-        <div className="profile-card">
-          <h3>Platforms</h3>
-          <div className="tag-grid">
-            {PLATFORMS.map(p => (
+        <div className="glass panel">
+          <h3 className="section-title small">Play Style</h3>
+          <div className="chip-row">
+            {PLAY_STYLES.filter(s => editing || view.playStyles.includes(s.id)).map(({ id, icon: Icon }) => (
               <button
-                key={p.id}
-                className={`tag platform-tag ${profile.platforms.includes(p.id) ? 'active' : ''}`}
-                onClick={() => editing && togglePlatform(p.id)}
+                key={id}
+                className={`chip ${view.playStyles.includes(id) ? 'chip--active' : ''}`}
+                onClick={() => editing && setDraft({ ...draft, playStyles: toggle(draft.playStyles, id) })}
               >
-                {p.icon} {p.label}
+                <Icon /> {id}
               </button>
             ))}
           </div>
         </div>
+      </section>
 
-        <div className="profile-card">
-          <h3>Play Style</h3>
-          <div className="tag-grid">
-            {PLAY_STYLES.map(style => (
-              <button
-                key={style}
-                className={`tag ${profile.playStyles.includes(style) ? 'active' : ''}`}
-                onClick={() => editing && toggleStyle(style)}
-              >
-                {style}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="profile-card full-width">
-          <h3>My Games</h3>
-          <div className="tag-grid">
-            {ALL_GAMES.map(game => (
-              <button
-                key={game}
-                className={`tag game-tag ${profile.games.includes(game) ? 'active' : ''}`}
-                onClick={() => editing && toggleGame(game)}
-              >
-                {game}
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="section-head">
+        <h3 className="section-title"><FaGamepad /> {editing ? 'Pick Your Games' : 'My Games'}</h3>
       </div>
-    </div>
+      <section className="my-games">
+        {GAMES.filter(g => editing || view.games.includes(g.id)).map(g => {
+          const Icon = g.icon;
+          const on = view.games.includes(g.id);
+          return (
+            <motion.button
+              key={g.id}
+              layout
+              className={`my-game ${on ? 'is-on' : ''}`}
+              style={{ '--from': g.from, '--to': g.to }}
+              whileHover={{ y: -4 }}
+              onClick={() => editing && setDraft({ ...draft, games: toggle(draft.games, g.id) })}
+            >
+              <span className="my-game-icon"><Icon /></span>
+              <span className="my-game-name">{g.name}</span>
+              <span className="my-game-genre">{g.genre}</span>
+              {editing && <span className="my-game-check">{on ? <FaCheck /> : null}</span>}
+            </motion.button>
+          );
+        })}
+      </section>
+    </PageMotion>
   );
 }
 

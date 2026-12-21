@@ -1,0 +1,45 @@
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 30%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.avatar-status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 30%;
+  height: 30%;
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-1);
+}
+
+.status--online { background: var(--online); box-shadow: 0 0 8px var(--online); }
+.status--ingame { background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+.status--away { background: var(--warning); }
+.status--dnd { background: var(--danger); }
+.status--offline { background: var(--text-3); }
+
+.avatar-level {
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: linear-gradient(135deg, var(--gold), #f97316);
+  color: #1a1000;
+  border: 2px solid var(--bg-1);
+  line-height: 1.3;
+}

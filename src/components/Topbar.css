@@ -1,0 +1,169 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 32px;
+  background: rgba(7, 7, 13, 0.7);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  min-width: 140px;
+}
+
+.topbar-search {
+  flex: 1;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 14px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.topbar-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18); }
+
+.topbar-search input { flex: 1; background: none; border: none; color: var(--text-1); font-size: 0.9rem; }
+
+.topbar-search kbd {
+  font-family: inherit;
+  font-size: 0.7rem;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-3);
+}
+
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+
+.xp-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.xp-bolt { color: var(--gold); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7)); }
+.xp-level { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+.xp-track { width: 70px; height: 6px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
+.xp-fill { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--gold), #f97316); }
+
+.icon-btn {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 1.05rem;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover { color: var(--text-1); border-color: var(--border-strong); }
+
+.notif-wrap { position: relative; }
+
+.notif-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-0);
+}
+
+.notif-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 340px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(18, 18, 30, 0.97);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  transform-origin: top right;
+}
+
+.notif-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px 10px;
+  font-weight: 700;
+}
+
+.notif-head button { font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  color: var(--text-2);
+}
+
+.notif-item:hover { background: var(--surface); }
+.notif-item.is-unread { color: var(--text-1); }
+.notif-item.is-unread .notif-time::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 6px; }
+
+.notif-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 92, 246, 0.18);
+  color: var(--accent);
+}
+
+.notif-text { flex: 1; line-height: 1.35; }
+.notif-time { font-size: 0.75rem; color: var(--text-3); white-space: nowrap; }
+
+.topbar-me { display: flex; align-items: center; gap: 10px; padding: 3px 10px 3px 3px; border-radius: 14px; transition: background 0.2s; }
+.topbar-me:hover { background: var(--surface); }
+.topbar-name { font-weight: 600; font-size: 0.9rem; }
+
+@media (max-width: 1000px) {
+  .topbar-name, .xp-pill .xp-track, .topbar-search kbd { display: none; }
+}
+
+@media (max-width: 768px) {
+  .topbar { padding: 0 16px; gap: 12px; }
+  .topbar-title { min-width: 0; font-size: 1.15rem; }
+  .topbar-search { display: none; }
+  .notif-panel { width: calc(100vw - 32px); right: -60px; }
+}
