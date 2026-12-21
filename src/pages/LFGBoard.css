@@ -185,9 +185,19 @@
 
 .field-label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); margin: 16px 0 8px; }
 
-.game-pick { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
-.game-pick-item { padding: 3px; border-radius: 14px; border: 2px solid transparent; transition: all 0.15s; }
-.game-pick-item .game-icon { width: 100%; aspect-ratio: 1; font-size: 20px; }
+.game-pick-search { margin-bottom: 10px; }
+.game-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 6px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 2px 4px 2px 0;
+  scrollbar-width: thin;
+}
+.game-pick-empty { grid-column: 1 / -1; padding: 18px; text-align: center; color: var(--text-3); font-size: 0.85rem; }
+.game-pick-item { padding: 3px; border-radius: 12px; border: 2px solid transparent; transition: all 0.15s; }
+.game-pick-item .game-icon { width: 100%; height: auto; aspect-ratio: 460 / 215; border-radius: 8px; font-size: 20px; }
 .game-pick-item:hover { transform: translateY(-2px); }
 .game-pick-item.is-active { border-color: var(--from); box-shadow: 0 0 16px -4px var(--from); }
 .game-pick-name { margin-top: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-2); }
@@ -262,7 +272,7 @@
 
 @media (max-width: 560px) {
   .lfg-grid { grid-template-columns: 1fr; }
-  .game-pick { grid-template-columns: repeat(5, 1fr); }
+  .game-pick { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); }
   .modal-row { grid-template-columns: 1fr; }
   .squad-foot { flex-direction: column; align-items: flex-start; }
 }

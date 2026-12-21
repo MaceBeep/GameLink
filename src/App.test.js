@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import App from './App';
+import { GAMES } from './data/catalog';
 
 const go = (path) => {
   window.history.pushState({}, '', path);
@@ -55,6 +56,30 @@ test('players search filters results', () => {
   go('/players?q=apex');
   expect(screen.getByText('ApexPred')).toBeInTheDocument();
   expect(screen.queryByText('BlockMaster')).not.toBeInTheDocument();
+});
+
+test('game library filters by genre via the URL', () => {
+  go('/games?genre=horror');
+  expect(screen.getByText('Phasmophobia')).toBeInTheDocument();
+  expect(screen.getByText('Dead by Daylight')).toBeInTheDocument();
+  expect(screen.queryByText('Rocket League')).not.toBeInTheDocument();
+});
+
+test('game library adds a game to your profile', () => {
+  go('/games?genre=horror');
+  fireEvent.click(screen.getByRole('button', { name: 'Add Phasmophobia' }));
+  expect(screen.getByText(/Added Phasmophobia to your games/i)).toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('forgelink:user')).games).toContain('phasmophobia');
+});
+
+test('switch is a supported platform', () => {
+  go('/games');
+  fireEvent.click(screen.getAllByRole('button', { name: /Switch/i })[0]);
+  expect(screen.getByText('Mario Kart 8 Deluxe')).toBeInTheDocument();
+  // Exit animations never finish in jsdom, so check the result count instead of removed cards.
+  const onSwitch = GAMES.filter(g => g.platforms.includes('switch')).length;
+  expect(screen.getByText(`${onSwitch} games`)).toBeInTheDocument();
+  expect(onSwitch).toBeLessThan(GAMES.length);
 });
 
 test('profile edits and saves username', async () => {

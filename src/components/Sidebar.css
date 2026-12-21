@@ -134,7 +134,7 @@
 
   .sidebar-logo, .sidebar-divider, .sidebar-games, .side-tooltip { display: none; }
   .sidebar-nav { flex-direction: row; gap: 4px; flex: 1; justify-content: space-around; }
-  .side-item { width: 60px; height: 56px; flex-direction: column; gap: 4px; }
-  .side-label { display: block; position: relative; font-size: 10px; font-weight: 600; }
+  .side-item { flex: 1 1 0; min-width: 0; max-width: 64px; width: auto; height: 56px; flex-direction: column; gap: 4px; }
+  .side-label { display: block; position: relative; font-size: 10px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .side-icon { font-size: 18px; }
 }

@@ -3,7 +3,9 @@ import { motion } from 'framer-motion';
 import {
   FaEdit, FaSave, FaTimes, FaGamepad, FaChartLine, FaClock, FaUserFriends,
   FaBolt, FaLock, FaCheck, FaPalette, FaTrophy, FaCamera, FaTrash, FaImage, FaExclamationTriangle,
+  FaSearch, FaPlus,
 } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 import {
   GiTrophyCup, GiCrown, GiDiamondTrophy, GiLaurelsTrophy, GiShield, GiFlame,
   GiTreasureMap, GiStarMedal, GiSpellBook, GiAchievement,
@@ -12,7 +14,8 @@ import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES } from '../data/catalog';
+import GenreBar from '../components/GenreBar';
+import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, gamesInGenre } from '../data/catalog';
 import { cropImage } from '../utils/image';
 import './Profile.css';
 
@@ -55,6 +58,14 @@ function Profile() {
   const bannerInput = useRef(null);
 
   const view = editing ? draft : user;
+  const [gameGenre, setGameGenre] = useState('all');
+  const [gameQuery, setGameQuery] = useState('');
+
+  // In edit mode: filter by genre + search, and keep saved games first (sorted on the
+  // saved list, not the draft, so cards don't jump around while you click them).
+  const pickable = gamesInGenre(gameGenre)
+    .filter(g => g.name.toLowerCase().includes(gameQuery.trim().toLowerCase()))
+    .sort((a, b) => Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)));
 
   const applyImage = (field, value, message) => {
     if (editing) {
@@ -276,9 +287,23 @@ function Profile() {
 
       <div className="section-head">
         <h3 className="section-title"><FaGamepad /> {editing ? 'Pick Your Games' : 'My Games'}</h3>
+        {editing ? (
+          <span className="my-games-count">{draft.games.length} selected</span>
+        ) : (
+          <Link to="/games" className="btn btn--ghost btn--sm"><FaPlus /> Browse library</Link>
+        )}
       </div>
+      {editing && (
+        <div className="my-games-tools glass">
+          <label className="my-games-search">
+            <FaSearch />
+            <input className="input" placeholder={`Search ${GAMES.length} games…`} value={gameQuery} onChange={e => setGameQuery(e.target.value)} aria-label="Search games" />
+          </label>
+          <GenreBar value={gameGenre} onChange={setGameGenre} pillId="profile-genre-pill" />
+        </div>
+      )}
       <section className="my-games">
-        {GAMES.filter(g => editing || view.games.includes(g.id)).map(g => {
+        {(editing ? pickable : GAMES.filter(g => view.games.includes(g.id))).map(g => {
           const on = view.games.includes(g.id);
           return (
             <motion.button

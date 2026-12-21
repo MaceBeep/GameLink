@@ -23,4 +23,4 @@ yarn-debug.log*
 yarn-error.log*
 
 # Third-party game artwork (copyrighted) - keep local only
-/public/games/*
+/public/game-art/*

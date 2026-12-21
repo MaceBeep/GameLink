@@ -8,7 +8,8 @@ import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLAYERS, getGame } from '../data/catalog';
+import GenreBar from '../components/GenreBar';
+import { GAMES, PLAYERS, getGame, gamesInGenre } from '../data/catalog';
 import './GameRooms.css';
 
 const CHANNELS = [
@@ -57,6 +58,7 @@ function GameRooms() {
   const [typing, setTyping] = useState(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [roomSearch, setRoomSearch] = useState('');
+  const [roomGenre, setRoomGenre] = useState('all');
   const [unread, setUnread] = useState(UNREAD);
   const [mobileChat, setMobileChat] = useState(Boolean(params.get('game')));
   const endRef = useRef(null);
@@ -82,7 +84,11 @@ function GameRooms() {
     return [...players, ...others];
   }, [activeId]);
 
-  const rooms = GAMES.filter(g => g.name.toLowerCase().includes(roomSearch.toLowerCase()));
+  // Your games first, then the most active rooms.
+  const rooms = gamesInGenre(roomGenre)
+    .filter(g => g.name.toLowerCase().includes(roomSearch.toLowerCase()))
+    .sort((a, b) =>
+      Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)) || b.online - a.online);
 
   const openRoom = (id) => {
     setParams({ game: id });
@@ -140,8 +146,12 @@ function GameRooms() {
       <aside className={`rooms-list ${mobileChat ? 'm-hide' : ''}`}>
         <div className="rooms-search">
           <FaSearch />
-          <input placeholder="Find a room" value={roomSearch} onChange={e => setRoomSearch(e.target.value)} />
+          <input placeholder={`Find a room (${GAMES.length})`} value={roomSearch} onChange={e => setRoomSearch(e.target.value)} />
         </div>
+        <div className="rooms-genres">
+          <GenreBar value={roomGenre} onChange={setRoomGenre} pillId="rooms-genre-pill" />
+        </div>
+        {rooms.length === 0 && <p className="rooms-none">No rooms found</p>}
         <div className="rooms-scroll">
           {rooms.map(g => {
             const count = unread[g.id] || 0;

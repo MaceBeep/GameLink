@@ -1,0 +1,288 @@
+.lib-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.lib-platform-count { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.lib-plat-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.lib-plat-stat svg { color: var(--accent-2); }
+
+/* Genre spotlight tiles */
+.genre-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.genre-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 132px;
+  padding: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--g) 35%, var(--border));
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--g) 30%, transparent), transparent 60%),
+    var(--surface);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  isolation: isolate;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.genre-tile:hover {
+  border-color: var(--g);
+  box-shadow: 0 12px 30px -12px color-mix(in srgb, var(--g) 60%, transparent);
+}
+
+.genre-tile-covers {
+  position: absolute;
+  right: -18px;
+  top: 12px;
+  width: 120px;
+  height: 70px;
+  z-index: -1;
+  opacity: 0.55;
+  transition: opacity 0.25s, transform 0.3s;
+}
+
+.genre-tile:hover .genre-tile-covers { opacity: 0.85; transform: translateX(-6px); }
+
+.genre-tile .genre-tile-cover {
+  position: absolute;
+  width: 96px;
+  height: 45px;
+  border-radius: 8px;
+  right: calc(var(--i) * 14px);
+  top: calc(var(--i) * 14px);
+  transform: rotate(calc(-8deg + var(--i) * 6deg));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+  font-size: 1.2rem;
+}
+
+.genre-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: auto;
+  border-radius: 12px;
+  background: var(--g);
+  color: #fff;
+  font-size: 1.35rem;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--g) 55%, transparent);
+}
+
+.genre-tile-name {
+  margin-top: 16px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+
+.genre-tile-count { font-size: 0.78rem; color: var(--text-2); }
+
+/* Controls */
+.lib-controls {
+  padding: 12px 14px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  position: sticky;
+  top: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  z-index: 5;
+}
+
+.lib-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lib-search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.lib-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.lib-search .input { padding-left: 36px; width: 100%; }
+
+.lib-sort { display: flex; gap: 6px; margin-left: auto; }
+
+.lib-result-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 2px 14px;
+  color: var(--text-3);
+  font-size: 0.85rem;
+}
+
+.lib-result-genre {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.lib-result-genre svg { color: var(--g, var(--accent)); }
+
+/* Cards */
+.lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 16px;
+}
+
+.lib-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lib-card:hover {
+  border-color: color-mix(in srgb, var(--from) 60%, transparent);
+  box-shadow: 0 16px 40px -18px var(--from);
+}
+
+.lib-card.is-mine { border-color: color-mix(in srgb, var(--online) 45%, transparent); }
+
+.lib-cover {
+  position: relative;
+  aspect-ratio: 460 / 215;
+  font-size: 2.6rem;
+}
+
+.lib-cover img { transition: transform 0.5s ease; }
+.lib-card:hover .lib-cover img { transform: scale(1.06); }
+
+.lib-cover-icon { color: rgba(255, 255, 255, 0.9); filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4)); }
+
+.lib-online,
+.lib-mine {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+.lib-online { left: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; }
+.lib-mine { right: 8px; top: 8px; background: color-mix(in srgb, var(--online) 85%, #000); color: #04130a; }
+
+.lib-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  flex: 1;
+}
+
+.lib-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lib-genres { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.lib-genre {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--g) 35%, transparent);
+  background: color-mix(in srgb, var(--g) 14%, transparent);
+  color: color-mix(in srgb, var(--g) 70%, #fff);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lib-genre:hover { background: color-mix(in srgb, var(--g) 28%, transparent); }
+
+.lib-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.lib-plats { display: flex; gap: 8px; color: var(--text-3); font-size: 0.95rem; }
+.lib-plats span { display: inline-flex; }
+
+.lib-actions { display: flex; gap: 6px; align-items: center; }
+
+.lib-room { width: 32px; height: 32px; }
+
+.lib-empty {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 48px 16px;
+  border-radius: 16px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+.lib-empty svg { font-size: 2rem; color: var(--accent); }
+.lib-empty h3 { margin: 0; color: var(--text-1); }
+.lib-empty p { margin: 0; }
+
+@media (max-width: 720px) {
+  .lib-controls { position: static; }
+  .lib-sort { margin-left: 0; }
+  .lib-search { max-width: none; }
+}

@@ -5,12 +5,12 @@ import {
   FaBullhorn, FaComments, FaUserFriends, FaUsers, FaClock, FaFire, FaArrowRight,
   FaBolt, FaTrophy, FaPlay, FaUserPlus, FaCheck, FaHeadset,
 } from 'react-icons/fa';
-import { GiCrossedSwords } from 'react-icons/gi';
+import { GiCrossedSwords, GiGamepad } from 'react-icons/gi';
 import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLAYERS, getGame } from '../data/catalog';
+import { GAMES, GENRES, PLAYERS, getGame } from '../data/catalog';
 import './Home.css';
 
 const STATS = [
@@ -27,6 +27,10 @@ const ACTIONS = [
   { verb: 'joined the voice lobby for', icon: FaHeadset },
   { verb: 'won a clutch round in', icon: GiCrossedSwords },
 ];
+
+// Hand-picked mix across genres and platforms.
+const HERO_IDS = ['apex', 'eldenring', 'dbd', 'gta5', 'cs2', 'eafc'];
+const TRENDING_IDS = ['valorant', 'cs2', 'fortnite', 'dbd', 'mlbb', 'genshin', 'gta5', 'eldenring'];
 
 const randomActivity = (id) => {
   const player = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
@@ -67,7 +71,7 @@ function Home() {
   }, []);
 
   const onlineFriends = PLAYERS.filter(p => p.status !== 'offline').slice(0, 6);
-  const heroGames = GAMES.slice(0, 6);
+  const heroGames = HERO_IDS.map(getGame);
 
   const invite = (player) => {
     setInvited(list => [...list, player.id]);
@@ -134,7 +138,7 @@ function Home() {
       </div>
 
       <motion.section className="trending" variants={stagger} initial="hidden" animate="show">
-        {GAMES.slice(0, 8).map(g => {
+        {TRENDING_IDS.map(getGame).map(g => {
           return (
             <motion.button
               key={g.id}
@@ -157,6 +161,28 @@ function Home() {
             </motion.button>
           );
         })}
+      </motion.section>
+
+      <div className="section-head">
+        <h3 className="section-title"><GiGamepad /> Browse by Genre</h3>
+        <button className="btn btn--ghost btn--sm" onClick={() => navigate('/games')}>
+          {GAMES.length} games <FaArrowRight />
+        </button>
+      </div>
+      <motion.section className="home-genres" variants={stagger} initial="hidden" animate="show">
+        {GENRES.map(({ id, label, icon: Icon, color }) => (
+          <motion.button
+            key={id}
+            variants={rise}
+            className="home-genre"
+            style={{ '--g': color }}
+            whileHover={{ y: -3 }}
+            onClick={() => navigate(`/games?genre=${id}`)}
+          >
+            <span className="home-genre-icon"><Icon /></span>
+            <span>{label}</span>
+          </motion.button>
+        ))}
       </motion.section>
 
       <section className="home-cols">

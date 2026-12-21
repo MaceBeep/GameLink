@@ -226,3 +226,41 @@
   .orbit-icon:nth-child(even) { margin-top: 0; }
   .hero h1 { font-size: 2.4rem; }
 }
+
+/* Browse by genre */
+.home-genres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.home-genre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--g) 30%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--g) 16%, transparent), var(--surface));
+  color: var(--text-1);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.home-genre:hover { border-color: var(--g); box-shadow: 0 10px 24px -12px var(--g); }
+
+.home-genre-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--g);
+  color: #fff;
+  font-size: 1.15rem;
+}

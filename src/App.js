@@ -9,6 +9,7 @@ import Profile from './pages/Profile';
 import GameRooms from './pages/GameRooms';
 import LFGBoard from './pages/LFGBoard';
 import Players from './pages/Players';
+import GameLibrary from './pages/GameLibrary';
 import './styles/global.css';
 import './App.css';
 
@@ -19,6 +20,7 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Home />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/games" element={<GameLibrary />} />
         <Route path="/rooms" element={<GameRooms />} />
         <Route path="/lfg" element={<LFGBoard />} />
         <Route path="/players" element={<Players />} />

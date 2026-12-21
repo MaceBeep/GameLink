@@ -8,6 +8,7 @@ import './Topbar.css';
 
 const TITLES = {
   '/': 'Home',
+  '/games': 'Game Library',
   '/rooms': 'Game Rooms',
   '/lfg': 'LFG Board',
   '/players': 'Find Players',

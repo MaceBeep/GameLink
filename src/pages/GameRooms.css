@@ -324,3 +324,10 @@
   .composer { margin: 0 12px 12px; }
   .msg-tools { display: none; }
 }
+
+/* Genre filter in the room list (compact chips) */
+.rooms-genres { padding: 0 10px; }
+.rooms-genres .genre-chip { padding: 4px 9px 4px 4px; font-size: 0.75rem; gap: 6px; }
+.rooms-genres .genre-chip-icon { width: 22px; height: 22px; font-size: 0.8rem; }
+.rooms-genres .genre-chip-count { display: none; }
+.rooms-none { padding: 12px 16px; margin: 0; color: var(--text-3); font-size: 0.85rem; }

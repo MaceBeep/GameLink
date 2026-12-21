@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FaHome, FaComments, FaBullhorn, FaUsers } from 'react-icons/fa';
-import { GiAnvilImpact } from 'react-icons/gi';
+import { GiAnvilImpact, GiGamepad } from 'react-icons/gi';
 import Avatar from './Avatar';
 import GameArt from './GameArt';
 import { useApp } from '../context/AppContext';
@@ -10,10 +10,11 @@ import { getGame } from '../data/catalog';
 import './Sidebar.css';
 
 const NAV = [
-  { to: '/', label: 'Home', icon: FaHome },
-  { to: '/rooms', label: 'Game Rooms', icon: FaComments },
-  { to: '/lfg', label: 'LFG Board', icon: FaBullhorn },
-  { to: '/players', label: 'Players', icon: FaUsers },
+  { to: '/', label: 'Home', short: 'Home', icon: FaHome },
+  { to: '/games', label: 'Game Library', short: 'Games', icon: GiGamepad },
+  { to: '/rooms', label: 'Game Rooms', short: 'Rooms', icon: FaComments },
+  { to: '/lfg', label: 'LFG Board', short: 'LFG', icon: FaBullhorn },
+  { to: '/players', label: 'Players', short: 'Players', icon: FaUsers },
 ];
 
 function Sidebar() {
@@ -27,13 +28,13 @@ function Sidebar() {
       </Link>
 
       <nav className="sidebar-nav">
-        {NAV.map(({ to, label, icon: Icon }) => {
+        {NAV.map(({ to, label, short, icon: Icon }) => {
           const active = to === '/' ? pathname === '/' : pathname.startsWith(to);
           return (
             <NavLink key={to} to={to} className={`side-item ${active ? 'is-active' : ''}`}>
               {active && <motion.span layoutId="side-pill" className="side-pill" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />}
               <Icon className="side-icon" />
-              <span className="side-label">{label}</span>
+              <span className="side-label">{short}</span>
               <span className="side-tooltip">{label}</span>
             </NavLink>
           );

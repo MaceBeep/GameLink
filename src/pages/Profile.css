@@ -374,3 +374,19 @@
   .theme-picker { flex-wrap: wrap; padding: 0 20px 20px; }
   .platform-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* Game picker tools (edit mode) */
+.my-games-count { font-size: 0.85rem; font-weight: 600; color: var(--accent-2); }
+
+.my-games-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 4px;
+  border-radius: 16px;
+  margin-bottom: 14px;
+}
+
+.my-games-search { position: relative; max-width: 340px; }
+.my-games-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.my-games-search .input { width: 100%; padding-left: 36px; }
