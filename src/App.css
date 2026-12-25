@@ -1,6 +1,16 @@
+.app-shell { --sidebar-w: 264px; }
+.app-shell.is-collapsed { --sidebar-w: 84px; }
+
 .app-main {
   margin-left: var(--sidebar-w);
   min-height: 100vh;
+  transition: margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Narrower screens always get the icon rail */
+@media (max-width: 1100px) {
+  .app-shell, .app-shell.is-collapsed { --sidebar-w: 84px; }
+  .sb-collapse { display: none; }
 }
 
 @media (max-width: 768px) {

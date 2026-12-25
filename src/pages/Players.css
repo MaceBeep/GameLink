@@ -48,15 +48,34 @@
 .pcard-banner {
   position: relative;
   width: 100%;
-  height: 86px;
+  height: 104px;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   padding: 10px;
-  background:
-    radial-gradient(circle at 20% 0%, rgba(255, 255, 255, 0.25), transparent 50%),
-    linear-gradient(135deg, var(--c1), var(--c2));
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
 }
+
+/* The player's main game as banner art, tinted with their colors */
+.pcard-banner-art { position: absolute !important; inset: 0; z-index: 0; }
+.pcard-banner-art > img { transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease; }
+.pcard:hover .pcard-banner-art > img { transform: scale(1.07); }
+.pcard-banner-icon { font-size: 54px; opacity: 0.55; transform: translateY(-10px) rotate(-8deg); }
+
+.pcard-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--c1) 45%, transparent), color-mix(in srgb, var(--c2) 20%, transparent) 70%),
+    linear-gradient(180deg, transparent 35%, rgba(10, 10, 20, 0.8));
+}
+
+.pcard-banner > .pcard-status,
+.pcard-banner > .match-ring { position: relative; z-index: 2; }
 
 .pcard-status {
   padding: 4px 10px;
@@ -99,7 +118,7 @@
 
 .match-ring small { font-size: 0.65rem; }
 
-.pcard-avatar { margin-top: -36px; margin-bottom: 14px; }
+.pcard-avatar { position: relative; z-index: 2; margin-top: -36px; margin-bottom: 14px; }
 .pcard-avatar .avatar { border: 3px solid var(--bg-1); }
 
 .pcard-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; }
@@ -120,18 +139,23 @@
 .pcard-games { width: 100%; padding: 0 14px; display: flex; flex-direction: column; gap: 6px; }
 
 .pcard-game {
-  display: flex;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
   align-items: center;
-  gap: 10px;
-  padding: 6px;
+  padding: 5px 10px 5px 5px;
   border-radius: 10px;
   background: var(--surface);
-  font-size: 0.8rem;
-  font-weight: 600;
+  border: 1px solid transparent;
   text-align: left;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
-.pcard-game .game-icon { width: 56px; height: 26px; border-radius: 6px; font-size: 15px; }
+.pcard-game:hover { background: var(--surface-2); border-color: var(--border-strong); transform: translateX(3px); }
+.pcard-game .game-icon { grid-row: 1 / 3; width: 30px; height: 40px; border-radius: 6px; font-size: 14px; }
+.pcard-game-name { align-self: end; font-size: 0.8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-game-genre { align-self: start; font-size: 0.68rem; color: var(--text-3); }
 
 .pcard-actions { width: 100%; display: flex; gap: 8px; padding: 14px 14px 0; }
 .pcard-actions .btn:first-child { flex: 1; }

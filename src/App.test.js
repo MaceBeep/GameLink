@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import App from './App';
 import { GAMES } from './data/catalog';
 
@@ -6,10 +6,6 @@ const go = (path) => {
   window.history.pushState({}, '', path);
   return render(<App />);
 };
-
-beforeAll(() => {
-  window.HTMLElement.prototype.scrollIntoView = jest.fn();
-});
 
 beforeEach(() => localStorage.clear());
 
@@ -54,8 +50,10 @@ test('lfg board creates a post and joins a squad', async () => {
 
 test('players search filters results', () => {
   go('/players?q=apex');
-  expect(screen.getByText('ApexPred')).toBeInTheDocument();
-  expect(screen.queryByText('BlockMaster')).not.toBeInTheDocument();
+  // The sidebar lists online friends too, so look only at the page itself.
+  const page = within(screen.getByRole('main'));
+  expect(page.getByText('ApexPred')).toBeInTheDocument();
+  expect(page.queryByText('BlockMaster')).not.toBeInTheDocument();
 });
 
 test('game library filters by genre via the URL', () => {
@@ -88,4 +86,50 @@ test('profile edits and saves username', async () => {
   fireEvent.change(screen.getByDisplayValue('NovaStrike'), { target: { value: 'ForgeKing' } });
   await act(async () => fireEvent.click(screen.getByRole('button', { name: /Save/i })));
   expect(screen.getAllByText('ForgeKing').length).toBeGreaterThan(0);
+});
+
+test('ctrl+k opens search and enter opens the top game', () => {
+  go('/');
+  fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+  expect(screen.getByRole('dialog', { name: 'Search ForgeLink' })).toBeInTheDocument();
+  const input = screen.getByPlaceholderText(/Search games, players, genres/i);
+  fireEvent.change(input, { target: { value: 'phasmo' } });
+  // The game ranks first; players who play it are listed after.
+  const first = screen.getAllByRole('option')[0];
+  expect(first).toHaveTextContent('Phasmophobia');
+  expect(first).toHaveAttribute('aria-selected', 'true');
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(window.location.pathname).toBe('/games/phasmophobia');
+});
+
+test('game page shows squads and adds the game', () => {
+  go('/games/phasmophobia');
+  expect(screen.getAllByText(/Phasmophobia/).length).toBeGreaterThan(0);
+  expect(screen.getByRole('link', { name: /Post a squad/i })).toHaveAttribute('href', '/lfg?new=1&game=phasmophobia');
+  fireEvent.click(screen.getByRole('button', { name: /Add to my games/i }));
+  expect(screen.getByText(/Added Phasmophobia to your games/i)).toBeInTheDocument();
+});
+
+test('unknown game ids go back to the library', () => {
+  go('/games/not-a-real-game');
+  expect(window.location.pathname).toBe('/games');
+});
+
+test('sidebar collapses and remembers it', () => {
+  go('/');
+  fireEvent.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
+  expect(screen.getByRole('button', { name: 'Expand sidebar' })).toBeInTheDocument();
+  expect(document.querySelector('.app-shell')).toHaveClass('is-collapsed');
+  expect(localStorage.getItem('forgelink:sidebar')).toBe('collapsed');
+});
+
+test('lfg links filter the board and prefill a new post', () => {
+  const { unmount } = go('/lfg?game=valorant');
+  expect(screen.queryByText('Rocket League')).not.toBeInTheDocument();
+  expect(screen.getAllByText('Valorant').length).toBeGreaterThan(0);
+  unmount();
+
+  go('/lfg?new=1&game=apex');
+  expect(screen.getByText('New Squad Post')).toBeInTheDocument();
+  expect(document.querySelector('.game-pick-name')).toHaveTextContent('Apex Legends');
 });

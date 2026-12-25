@@ -13,9 +13,10 @@ import {
 import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
+import GameCard from '../components/GameCard';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, gamesInGenre } from '../data/catalog';
+import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, getGame, gamesInGenre } from '../data/catalog';
 import { cropImage } from '../utils/image';
 import './Profile.css';
 
@@ -58,6 +59,9 @@ function Profile() {
   const bannerInput = useRef(null);
 
   const view = editing ? draft : user;
+  // Without an uploaded banner, the profile wears the art of its games (real key art first).
+  const myGames = view.games.map(getGame);
+  const bannerGame = myGames.find(g => g.hero) || myGames[0] || null;
   const [gameGenre, setGameGenre] = useState('all');
   const [gameQuery, setGameQuery] = useState('');
 
@@ -110,10 +114,20 @@ function Profile() {
         <input ref={bannerInput} type="file" accept="image/*" hidden onChange={e => upload(e, 'banner', { width: 1500, height: 340 }, 'Banner updated')} />
 
         <div
-          className="profile-banner"
-          style={{ background: `linear-gradient(120deg, ${view.colors[0]}, ${view.colors[1]})` }}
+          className={`profile-banner ${view.banner ? 'has-custom' : bannerGame ? 'has-game' : ''}`}
+          style={{ '--c1': view.colors[0], '--c2': view.colors[1], background: `linear-gradient(120deg, ${view.colors[0]}, ${view.colors[1]})` }}
         >
-          {view.banner ? <img className="banner-img" src={view.banner} alt="" /> : <div className="banner-pattern" />}
+          {view.banner ? (
+            <img className="banner-img" src={view.banner} alt="" />
+          ) : bannerGame ? (
+            <GameArt game={bannerGame} variant="hero" className="banner-art" iconClassName="banner-art-icon" />
+          ) : (
+            <div className="banner-pattern" />
+          )}
+          <div className="banner-shade" />
+          {!view.banner && bannerGame && (
+            <span className="banner-credit"><FaGamepad /> {bannerGame.name} theme · upload your own banner any time</span>
+          )}
           <div className="banner-tools">
             <button className="media-btn" onClick={() => bannerInput.current.click()}>
               <FaImage /> {view.banner ? 'Change banner' : 'Upload banner'}
@@ -228,7 +242,10 @@ function Profile() {
 
       <div className="section-head">
         <h3 className="section-title"><FaTrophy /> Achievements</h3>
-        <span className="ach-count">{unlocked} / {ACHIEVEMENTS.length} unlocked</span>
+        <div className="ach-progress">
+          <span className="ach-count"><b>{unlocked}</b> / {ACHIEVEMENTS.length} unlocked</span>
+          <span className="ach-bar"><motion.span initial={{ width: 0 }} animate={{ width: `${(unlocked / ACHIEVEMENTS.length) * 100}%` }} transition={{ duration: 1.2, ease: 'easeOut' }} /></span>
+        </div>
       </div>
       <motion.section className="achievements" variants={stagger} initial="hidden" animate="show">
         {ACHIEVEMENTS.map(({ name, desc, icon: Icon, color, unlocked: isOn }) => (
@@ -243,8 +260,10 @@ function Profile() {
               <Icon />
               {!isOn && <FaLock className="badge-lock" />}
             </div>
-            <span className="badge-name">{name}</span>
-            <span className="badge-tip">{desc}</span>
+            <span className="badge-text">
+              <span className="badge-name">{name}</span>
+              <span className="badge-tip">{desc}</span>
+            </span>
           </motion.div>
         ))}
       </motion.section>
@@ -286,7 +305,10 @@ function Profile() {
       </section>
 
       <div className="section-head">
-        <h3 className="section-title"><FaGamepad /> {editing ? 'Pick Your Games' : 'My Games'}</h3>
+        <h3 className="section-title">
+          <FaGamepad /> {editing ? 'Pick Your Games' : 'My Games'}
+          {!editing && <span className="section-count">{user.games.length}</span>}
+        </h3>
         {editing ? (
           <span className="my-games-count">{draft.games.length} selected</span>
         ) : (
@@ -302,26 +324,38 @@ function Profile() {
           <GenreBar value={gameGenre} onChange={setGameGenre} pillId="profile-genre-pill" />
         </div>
       )}
-      <section className="my-games">
-        {(editing ? pickable : GAMES.filter(g => view.games.includes(g.id))).map(g => {
-          const on = view.games.includes(g.id);
-          return (
-            <motion.button
-              key={g.id}
-              layout
-              className={`my-game ${on ? 'is-on' : ''}`}
-              style={{ '--from': g.from, '--to': g.to }}
-              whileHover={{ y: -4 }}
-              onClick={() => editing && setDraft({ ...draft, games: toggle(draft.games, g.id) })}
-            >
-              <GameArt game={g} className="my-game-cover" iconClassName="my-game-fallback" />
-              <span className="my-game-name">{g.name}</span>
-              <span className="my-game-genre">{g.genre}</span>
-              {editing && <span className="my-game-check">{on ? <FaCheck /> : null}</span>}
-            </motion.button>
-          );
-        })}
-      </section>
+      {editing ? (
+        <section className="game-picker" aria-label="Pick your games">
+          {pickable.length === 0 && <p className="game-picker-empty">No games match “{gameQuery}”.</p>}
+          {pickable.map(g => {
+            const on = draft.games.includes(g.id);
+            return (
+              <button
+                key={g.id}
+                className={`pick-card ${on ? 'is-on' : ''}`}
+                style={{ '--from': g.from, '--to': g.to }}
+                aria-pressed={on}
+                onClick={() => setDraft({ ...draft, games: toggle(draft.games, g.id) })}
+              >
+                <span className="pick-card-cover">
+                  <GameArt game={g} variant="cover" poster className="pick-card-art" />
+                  <span className="pick-card-check">{on ? <FaCheck /> : <FaPlus />}</span>
+                </span>
+                <span className="pick-card-name">{g.name}</span>
+              </button>
+            );
+          })}
+        </section>
+      ) : (
+        <section className="my-games-grid">
+          {myGames.map(g => <GameCard key={g.id} game={g} />)}
+          <Link to="/games" className="my-games-add">
+            <span><FaPlus /></span>
+            Add games
+            <small>{GAMES.length} in the library</small>
+          </Link>
+        </section>
+      )}
     </PageMotion>
   );
 }

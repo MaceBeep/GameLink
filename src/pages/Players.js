@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaSearch, FaUserPlus, FaUserCheck, FaComments, FaTrophy, FaTimes, FaUsers } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
@@ -113,6 +113,7 @@ function Players() {
             const PlatIcon = plat.icon;
             const StyleIcon = PLAY_STYLES.find(s => s.id === player.style).icon;
             const isFriend = connected.includes(player.id);
+            const main = getGame(player.games[0]);
             return (
               <motion.article
                 key={player.id}
@@ -125,6 +126,7 @@ function Players() {
                 whileHover={{ y: -6 }}
               >
                 <div className="pcard-banner">
+                  <GameArt game={main} variant="hero" className="pcard-banner-art" iconClassName="pcard-banner-icon" />
                   <span className={`pcard-status st-${player.status}`}>{STATUS_LABEL[player.status]}</span>
                   <MatchRing value={player.match} color={player.match >= 85 ? '#22c55e' : player.match >= 75 ? '#fbbf24' : '#a9a9c2'} />
                 </div>
@@ -141,10 +143,11 @@ function Players() {
                   {player.games.map(id => {
                     const g = getGame(id);
                     return (
-                      <span key={id} className="pcard-game" title={g.name}>
-                        <GameArt game={g} className="game-icon" />
-                        {g.name}
-                      </span>
+                      <Link key={id} to={`/games/${id}`} className="pcard-game" title={`Open ${g.name}`}>
+                        <GameArt game={g} variant="cover" className="game-icon" />
+                        <span className="pcard-game-name">{g.name}</span>
+                        <span className="pcard-game-genre">{g.genre}</span>
+                      </Link>
                     );
                   })}
                 </div>
@@ -156,7 +159,7 @@ function Players() {
                   >
                     {isFriend ? <><FaUserCheck /> Requested</> : <><FaUserPlus /> Connect</>}
                   </button>
-                  <button className="btn btn--sm btn--ghost" onClick={() => navigate(`/rooms?game=${player.games[0]}`)} title="Meet in their game room">
+                  <button className="btn btn--sm btn--ghost" onClick={() => navigate(`/rooms?game=${player.games[0]}`)} title={`Meet in the ${main.name} room`} aria-label={`Meet ${player.name} in the ${main.name} room`}>
                     <FaComments />
                   </button>
                 </div>

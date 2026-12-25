@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaSearch, FaBell, FaBolt, FaUserPlus, FaBullhorn, FaTrophy } from 'react-icons/fa';
+import { FaSearch, FaBell, FaBolt, FaUserPlus, FaBullhorn, FaTrophy, FaPlus, FaChevronRight } from 'react-icons/fa';
 import Avatar from './Avatar';
 import { useApp } from '../context/AppContext';
+import { GAMES } from '../data/catalog';
 import './Topbar.css';
 
 const TITLES = {
@@ -16,16 +17,17 @@ const TITLES = {
 };
 
 const INITIAL_NOTIFS = [
-  { id: 1, icon: FaUserPlus, text: 'LuneTide sent you a friend request', time: '2m', unread: true },
-  { id: 2, icon: FaBullhorn, text: 'AceSniper invited you to a Valorant squad', time: '9m', unread: true },
-  { id: 3, icon: FaTrophy, text: 'You unlocked "Squad Leader"', time: '1h', unread: true },
+  { id: 1, icon: FaUserPlus, text: 'LuneTide sent you a friend request', time: '2m', unread: true, to: '/players?q=LuneTide' },
+  { id: 2, icon: FaBullhorn, text: 'AceSniper invited you to a Valorant squad', time: '9m', unread: true, to: '/lfg?game=valorant' },
+  { id: 3, icon: FaTrophy, text: 'You unlocked "Squad Leader"', time: '1h', unread: true, to: '/profile' },
 ];
 
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '');
+
 function Topbar() {
-  const { user } = useApp();
+  const { user, setPaletteOpen } = useApp();
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [notifs, setNotifs] = useState(INITIAL_NOTIFS);
   const panelRef = useRef(null);
@@ -33,41 +35,61 @@ function Topbar() {
   const unread = notifs.filter(n => n.unread).length;
   const xpPct = Math.round((user.xp / user.xpNext) * 100);
 
+  // Breadcrumb for game pages: Game Library > Game name
+  const gameMatch = pathname.match(/^\/games\/([^/]+)$/);
+  const crumbGame = gameMatch && GAMES.find(g => g.id === gameMatch[1]);
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const close = (e) => panelRef.current && !panelRef.current.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
     document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
   }, [open]);
 
-  const submitSearch = (e) => {
-    e.preventDefault();
-    navigate(`/players?q=${encodeURIComponent(query.trim())}`);
+  const openNotif = (n) => {
+    setNotifs(list => list.map(x => (x.id === n.id ? { ...x, unread: false } : x)));
+    setOpen(false);
+    navigate(n.to);
   };
 
   return (
     <header className="topbar">
-      <h2 className="topbar-title">{TITLES[pathname] || 'ForgeLink'}</h2>
+      <div className="topbar-title">
+        {crumbGame ? (
+          <>
+            <Link to="/games" className="crumb">Game Library</Link>
+            <FaChevronRight className="crumb-sep" />
+            <h2 className="crumb-current">{crumbGame.name}</h2>
+          </>
+        ) : (
+          <h2>{TITLES[pathname] || 'ForgeLink'}</h2>
+        )}
+      </div>
 
-      <form className="topbar-search" onSubmit={submitSearch}>
+      <button className="topbar-search" onClick={() => setPaletteOpen(true)} aria-label="Search ForgeLink">
         <FaSearch />
-        <input
-          placeholder="Search players or games..."
-          value={query}
-          onChange={e => setQuery(e.target.value)}
-        />
-        <kbd>Enter</kbd>
-      </form>
+        <span className="topbar-search-text">Search games, players, genres…</span>
+        <span className="topbar-keys"><kbd>{isMac ? '⌘' : 'Ctrl'}</kbd><kbd>K</kbd></span>
+      </button>
 
       <div className="topbar-actions">
-        <div className="xp-pill" title={`${user.xp} / ${user.xpNext} XP`}>
+        <button className="btn btn--primary btn--sm topbar-new" onClick={() => navigate('/lfg?new=1')} aria-label="New squad post" title="New squad post">
+          <FaPlus /> <span>New squad</span>
+        </button>
+
+        <div className="xp-pill" title={`${user.xp.toLocaleString()} / ${user.xpNext.toLocaleString()} XP`}>
           <FaBolt className="xp-bolt" />
           <span className="xp-level">LV {user.level}</span>
           <span className="xp-track"><motion.span className="xp-fill" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1.2, ease: 'easeOut' }} /></span>
         </div>
 
         <div className="notif-wrap" ref={panelRef}>
-          <button className="icon-btn" onClick={() => setOpen(o => !o)} aria-label="Notifications">
+          <button className={`icon-btn ${open ? 'is-open' : ''}`} onClick={() => setOpen(o => !o)} aria-label="Notifications" aria-expanded={open}>
             <FaBell />
             {unread > 0 && <span className="notif-badge">{unread}</span>}
           </button>
@@ -82,23 +104,22 @@ function Topbar() {
               >
                 <div className="notif-head">
                   <span>Notifications</span>
-                  <button onClick={() => setNotifs(n => n.map(x => ({ ...x, unread: false })))}>Mark all read</button>
+                  <button onClick={() => setNotifs(n => n.map(x => ({ ...x, unread: false })))} disabled={unread === 0}>Mark all read</button>
                 </div>
-                {notifs.map(({ id, icon: Icon, text, time, unread: isUnread }) => (
-                  <div key={id} className={`notif-item ${isUnread ? 'is-unread' : ''}`}>
-                    <span className="notif-icon"><Icon /></span>
-                    <span className="notif-text">{text}</span>
-                    <span className="notif-time">{time}</span>
-                  </div>
+                {notifs.map(n => (
+                  <button key={n.id} className={`notif-item ${n.unread ? 'is-unread' : ''}`} onClick={() => openNotif(n)}>
+                    <span className="notif-icon"><n.icon /></span>
+                    <span className="notif-text">{n.text}</span>
+                    <span className="notif-time">{n.time}</span>
+                  </button>
                 ))}
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        <button className="topbar-me" onClick={() => navigate('/profile')}>
+        <button className="topbar-me" onClick={() => navigate('/profile')} aria-label="Your profile">
           <Avatar name={user.username} colors={user.colors} size={36} status={user.status} src={user.avatar} />
-          <span className="topbar-name">{user.username}</span>
         </button>
       </div>
     </header>

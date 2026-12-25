@@ -1,0 +1,182 @@
+.gcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gcard-link {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-radius: 16px;
+}
+
+.gcard-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--from), var(--to));
+  box-shadow: 0 14px 30px -20px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s;
+}
+
+.gcard-art { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 44px; }
+.gcard-art > img { transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* bottom shade keeps the badges readable */
+.gcard-cover::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7));
+  pointer-events: none;
+}
+
+.gcard-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.26) 50%, transparent 62%);
+  transform: translateX(-110%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+
+.gcard:hover .gcard-cover,
+.gcard-link:focus-visible .gcard-cover {
+  transform: translateY(-7px) scale(1.025);
+  box-shadow: 0 26px 46px -20px var(--from), 0 0 0 1px color-mix(in srgb, var(--from) 70%, transparent);
+}
+
+.gcard:hover .gcard-art > img { transform: scale(1.06); }
+.gcard:hover .gcard-shine { transform: translateX(110%); }
+
+.gcard-online {
+  position: absolute;
+  left: 9px;
+  bottom: 9px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+.gcard-online .pulse-dot { width: 6px; height: 6px; }
+
+.gcard-owned {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  z-index: 4;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: #04130a;
+  background: #4ade80;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.6);
+}
+
+.gcard-name {
+  padding: 0 2px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s;
+}
+
+.gcard:hover .gcard-name { color: #fff; }
+
+.gcard-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  margin-top: -4px;
+  font-size: 0.74rem;
+  color: var(--text-3);
+}
+
+.gcard-genre { display: inline-flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard-plats { display: inline-flex; gap: 6px; flex-shrink: 0; font-size: 0.8rem; }
+
+.gcard-actions {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.gcard:hover .gcard-actions,
+.gcard:focus-within .gcard-actions { opacity: 1; transform: none; }
+
+.gcard-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  color: #fff;
+  background: rgba(10, 10, 20, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  transition: background 0.2s, transform 0.15s;
+}
+
+.gcard-btn:hover { background: var(--accent); transform: scale(1.08); }
+.gcard-btn.is-on { background: #16a34a; border-color: #4ade80; }
+
+@media (hover: none) {
+  .gcard-actions { opacity: 1; transform: none; }
+}
+
+/* Top-10 style ranked cards: a big outlined number peeks out from behind the art */
+.gcard--ranked { padding-left: 42px; }
+
+.gcard-rank {
+  position: absolute;
+  left: -4px;
+  bottom: 46px;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 0.75;
+  letter-spacing: -0.06em;
+  color: rgba(10, 10, 20, 0.9);
+  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.4);
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: -webkit-text-stroke-color 0.3s;
+}
+
+.gcard--ranked:hover .gcard-rank { -webkit-text-stroke-color: var(--from); }
+.gcard--ranked .gcard-actions { right: 9px; }
+
+/* Name posters: keep the genre pill clear of the online badge */
+.gcard-art .game-art-poster { padding-bottom: 44px; }

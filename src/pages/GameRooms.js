@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaHashtag, FaPaperPlane, FaSmile, FaSearch, FaUsers, FaArrowLeft, FaVolumeUp, FaImage, FaBullhorn,
+  FaGamepad, FaPlus, FaCheck, FaStar,
 } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLAYERS, getGame, gamesInGenre } from '../data/catalog';
+import { GAMES, PLAYERS, getGame, getGenre, getPlatform, gamesInGenre } from '../data/catalog';
+import { ROOM_UNREAD } from '../data/community';
 import './GameRooms.css';
 
 const CHANNELS = [
@@ -19,17 +21,26 @@ const CHANNELS = [
   { id: 'voice', icon: FaVolumeUp, label: 'Squad Voice' },
 ];
 
+const MEMBER_GROUPS = [
+  ['online', 'Online'],
+  ['ingame', 'In game'],
+  ['away', 'Away'],
+  ['dnd', 'Do not disturb'],
+  ['offline', 'Offline'],
+];
+
 const QUICK_EMOJIS = ['🔥', '😂', '👍', '💀', 'GG', '🎯', '❤️', '😎'];
 const REPLIES = ['Let\'s gooo', 'GG that was clean', 'I\'m down, add me', 'What rank are you?', 'Bro that\'s insane 💀', 'Queue up in 5?', 'Need one more for full squad', 'Facts 🔥'];
-const UNREAD = { valorant: 4, mlbb: 12, apex: 2, lol: 7 };
+
 
 const clock = (d = new Date()) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 let msgId = 1000;
 
 const seed = (gameId) => {
   const game = getGame(gameId);
+  // Same people as the member list: players of this game first, then a few visitors.
   const crew = PLAYERS.filter(p => p.games.includes(gameId));
-  const cast = crew.length ? crew : PLAYERS.slice(0, 3);
+  const cast = [...crew, ...PLAYERS.filter(p => !p.games.includes(gameId)).slice(0, 4)];
   const lines = [
     `Anyone up for ${game.name} tonight?`,
     'Just hit a new personal best 🔥',
@@ -47,7 +58,7 @@ const seed = (gameId) => {
 };
 
 function GameRooms() {
-  const { user } = useApp();
+  const { user, toggleGame } = useApp();
   const [params, setParams] = useSearchParams();
   const activeId = params.get('game') || GAMES[0].id;
   const game = getGame(activeId);
@@ -59,7 +70,7 @@ function GameRooms() {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomGenre, setRoomGenre] = useState('all');
-  const [unread, setUnread] = useState(UNREAD);
+  const [unread, setUnread] = useState(ROOM_UNREAD);
   const [mobileChat, setMobileChat] = useState(Boolean(params.get('game')));
   const endRef = useRef(null);
   const timers = useRef([]);
@@ -89,6 +100,11 @@ function GameRooms() {
     .filter(g => g.name.toLowerCase().includes(roomSearch.toLowerCase()))
     .sort((a, b) =>
       Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)) || b.online - a.online);
+
+  const mine = rooms.filter(g => user.games.includes(g.id));
+  const others = rooms.filter(g => !user.games.includes(g.id));
+  const inMyGames = user.games.includes(game.id);
+  const GenreIcon = getGenre(game.genres[0]).icon;
 
   const openRoom = (id) => {
     setParams({ game: id });
@@ -153,34 +169,52 @@ function GameRooms() {
         </div>
         {rooms.length === 0 && <p className="rooms-none">No rooms found</p>}
         <div className="rooms-scroll">
-          {rooms.map(g => {
-            const count = unread[g.id] || 0;
-            return (
-              <button
-                key={g.id}
-                className={`room-row ${g.id === activeId ? 'is-active' : ''}`}
-                onClick={() => openRoom(g.id)}
-              >
-                <GameArt game={g} className="game-icon room-row-icon" />
-                <span className="room-row-body">
-                  <span className="room-row-name">{g.name}</span>
-                  <span className="room-row-sub"><span className="pulse-dot" /> {g.online.toLocaleString()} online</span>
-                </span>
-                {count > 0 && g.id !== activeId && <span className="room-unread">{count}</span>}
-              </button>
-            );
-          })}
+          {[['Your games', mine, FaStar], ['All rooms', others, FaHashtag]].map(([label, list, LabelIcon]) => list.length > 0 && (
+            <React.Fragment key={label}>
+              <span className="rooms-label"><LabelIcon /> {label} <b>{list.length}</b></span>
+              {list.map(g => {
+                const count = unread[g.id] || 0;
+                return (
+                  <button
+                    key={g.id}
+                    className={`room-row ${g.id === activeId ? 'is-active' : ''}`}
+                    style={{ '--from': g.from }}
+                    onClick={() => openRoom(g.id)}
+                  >
+                    <GameArt game={g} variant="cover" className="room-row-icon" />
+                    <span className="room-row-body">
+                      <span className="room-row-name">{g.name}</span>
+                      <span className="room-row-sub"><span className="pulse-dot" /> {g.online.toLocaleString()} online</span>
+                    </span>
+                    {count > 0 && g.id !== activeId && <span className="room-unread" aria-label={`${count} unread`}>{count}</span>}
+                  </button>
+                );
+              })}
+            </React.Fragment>
+          ))}
         </div>
       </aside>
 
       <section className={`chat ${mobileChat ? '' : 'm-hide'}`}>
         <header className="chat-head" style={{ '--from': game.from, '--to': game.to }}>
-          <span className="chat-head-backdrop" style={{ backgroundImage: `url("${game.image}")` }} />
-          <button className="chat-back" onClick={() => setMobileChat(false)} aria-label="Back"><FaArrowLeft /></button>
-          <GameArt game={game} className="game-icon chat-head-icon" />
+          <GameArt game={game} variant="hero" className="chat-head-art" iconClassName="chat-head-art-icon" />
+          <button className="chat-back" onClick={() => setMobileChat(false)} aria-label="Back to rooms"><FaArrowLeft /></button>
+          <GameArt game={game} variant="cover" className="chat-head-icon" />
           <div className="chat-head-text">
             <h3>{game.name}</h3>
-            <span><FaUsers /> {game.online.toLocaleString()} online · {game.genre}</span>
+            <span className="chat-head-sub"><span className="pulse-dot" /> {game.online.toLocaleString()} online <span className="chat-head-genre"><i>·</i> <GenreIcon /> {game.genre}</span></span>
+          </div>
+          <div className="chat-head-actions">
+            <Link to={`/lfg?game=${game.id}`} className="btn btn--sm btn--ghost" aria-label={`Find a ${game.name} squad`} title="Find a squad"><FaBullhorn /> <span>Squads</span></Link>
+            <Link to={`/games/${game.id}`} className="btn btn--sm btn--ghost" aria-label={`${game.name} game page`} title="Game page"><FaGamepad /> <span>Game page</span></Link>
+            <button
+              className={`btn btn--sm ${inMyGames ? 'btn--success' : 'btn--primary'}`}
+              onClick={() => toggleGame(game)}
+              aria-label={inMyGames ? `Remove ${game.name} from your games` : `Add ${game.name} to your games`}
+              title={inMyGames ? 'In your games (click to remove)' : 'Add to your games'}
+            >
+              {inMyGames ? <FaCheck /> : <FaPlus />} <span>{inMyGames ? 'In your games' : 'Add game'}</span>
+            </button>
           </div>
         </header>
 
@@ -206,13 +240,34 @@ function GameRooms() {
               </div>
               <p className="voice-note"><FaVolumeUp /> Voice chat is coming soon. This is a preview of the lobby.</p>
             </div>
-          ) : messages.length === 0 ? (
+          ) : (channel !== 'general' && messages.length === 0) ? (
             <div className="chat-empty">
               <span className="chat-empty-icon"><channelInfo.icon /></span>
               <h4>Welcome to #{channelInfo.label}</h4>
               <p>Nobody has posted here yet. Be the first!</p>
             </div>
           ) : (
+            <>
+            {channel === 'general' && (
+              <div className="room-intro" style={{ '--from': game.from, '--to': game.to }}>
+                <GameArt game={game} variant="cover" poster className="room-intro-cover" />
+                <div className="room-intro-body">
+                  <span className="eyebrow">Welcome to the room</span>
+                  <h4>{game.name}</h4>
+                  <p>
+                    This is the start of <b>#general</b>. Say hi, drop highlights in <b>#clips-and-highlights</b>,
+                    or post in <b>#looking-for-group</b> when you need a squad.
+                  </p>
+                  <div className="room-intro-stats">
+                    <span><FaUsers /> {members.length} members here</span>
+                    <span><span className="pulse-dot" /> {game.online.toLocaleString()} playing now</span>
+                    <span className="room-intro-plats">
+                      {game.platforms.map(pid => { const pl = getPlatform(pid); return <pl.icon key={pid} title={pl.label} />; })}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
             <AnimatePresence initial={false}>
               {messages.map(m => (
                 <motion.div
@@ -251,6 +306,7 @@ function GameRooms() {
                 </motion.div>
               ))}
             </AnimatePresence>
+            </>
           )}
           <AnimatePresence>
             {typing && channel !== 'voice' && (
@@ -289,20 +345,22 @@ function GameRooms() {
       </section>
 
       <aside className="members">
-        <h4>Members · {members.length}</h4>
-        {['online', 'ingame', 'away', 'dnd', 'offline'].map(status => {
+        <h4><FaUsers /> Members <b>{members.length}</b></h4>
+        {MEMBER_GROUPS.map(([status, label]) => {
           const group = members.filter(m => m.status === status);
           if (!group.length) return null;
           return (
             <div key={status} className="member-group">
+              <span className={`member-group-label st-${status}`}>{label} — {group.length}</span>
               {group.map(m => (
-                <div key={m.id} className={`member ${status === 'offline' ? 'is-off' : ''}`}>
+                <Link key={m.id} to={`/players?q=${encodeURIComponent(m.name)}`} className={`member ${status === 'offline' ? 'is-off' : ''}`} title={`View ${m.name}`}>
                   <Avatar name={m.name} colors={m.colors} size={34} status={m.status} />
                   <div className="member-body">
                     <span className="member-name">{m.name}</span>
                     <span className="member-sub">{status === 'ingame' ? `Playing ${getGame(m.games[0]).name}` : m.rank}</span>
                   </div>
-                </div>
+                  {m.level && <span className="member-level">{m.level}</span>}
+                </Link>
               ))}
             </div>
           );

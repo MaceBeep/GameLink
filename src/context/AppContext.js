@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
+import { FaCheckCircle, FaExclamationTriangle, FaMinusCircle } from 'react-icons/fa';
 
 const AppContext = createContext(null);
 
@@ -20,6 +20,7 @@ const DEFAULT_USER = {
 };
 
 const STORAGE_KEY = 'forgelink:user';
+const SIDEBAR_KEY = 'forgelink:sidebar';
 
 const loadUser = () => {
   try {
@@ -30,15 +31,35 @@ const loadUser = () => {
   }
 };
 
+const loadCollapsed = () => {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === 'collapsed';
+  } catch {
+    return false;
+  }
+};
+
 export function AppProvider({ children }) {
   const [user, setUser] = useState(loadUser);
   const [toasts, setToasts] = useState([]);
+  const [collapsed, setCollapsed] = useState(loadCollapsed);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const notify = useCallback((text, Icon = FaCheckCircle) => {
     const id = Date.now() + Math.random();
     setToasts(t => [...t, { id, text, Icon }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3200);
   }, []);
+
+  // Add or remove a game from the player's profile, with a toast.
+  const toggleGame = useCallback((game) => {
+    const has = user.games.includes(game.id);
+    setUser(u => ({
+      ...u,
+      games: has ? u.games.filter(id => id !== game.id) : [...u.games.filter(id => id !== game.id), game.id],
+    }));
+    notify(has ? `Removed ${game.name} from your games` : `Added ${game.name} to your games`, has ? FaMinusCircle : FaCheckCircle);
+  }, [user.games, notify]);
 
   useEffect(() => {
     try {
@@ -48,10 +69,18 @@ export function AppProvider({ children }) {
     }
   }, [user, notify]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'expanded');
+    } catch {
+      // Storage unavailable (private mode); the preference just won't persist.
+    }
+  }, [collapsed]);
+
   return (
-    <AppContext.Provider value={{ user, setUser, notify }}>
+    <AppContext.Provider value={{ user, setUser, notify, toggleGame, collapsed, setCollapsed, paletteOpen, setPaletteOpen }}>
       {children}
-      <div className="toast-stack">
+      <div className="toast-stack" role="status" aria-live="polite">
         <AnimatePresence>
           {toasts.map(({ id, text, Icon }) => (
             <motion.div

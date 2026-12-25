@@ -14,8 +14,23 @@ import {
 } from 'react-icons/fa';
 import { BsNintendoSwitch } from 'react-icons/bs';
 
-const steam = (appId) => `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
-const local = (id) => `${process.env.PUBLIC_URL}/game-art/${id}.jpg`;
+const STEAM_CDN = 'https://cdn.cloudflare.steamstatic.com/steam/apps';
+// Steam apps that have a header image but no library art (portrait cover, hero, logo).
+const NO_LIBRARY_ART = new Set([319510]);
+
+// Art sources. Steam games get the wide header, a portrait cover, a hero banner and a
+// transparent logo. Other games read optional local files from public/game-art/
+// (kept out of git); anything missing falls back to a generated poster.
+const steam = (appId) => ({
+  steamId: appId,
+  image: `${STEAM_CDN}/${appId}/header.jpg`,
+  ...(NO_LIBRARY_ART.has(appId) ? {} : {
+    cover: `${STEAM_CDN}/${appId}/library_600x900.jpg`,
+    hero: `${STEAM_CDN}/${appId}/library_hero.jpg`,
+    logo: `${STEAM_CDN}/${appId}/logo.png`,
+  }),
+});
+const local = (id) => ({ image: `${process.env.PUBLIC_URL}/game-art/${id}.jpg` });
 
 export const PLATFORMS = [
   { id: 'pc', label: 'PC', icon: FaDesktop },
@@ -51,14 +66,14 @@ export const getGenre = (id) => GENRES.find(g => g.id === id) || GENRES[0];
 // Platform shorthand: P = PC, S = PlayStation, X = Xbox, N = Nintendo Switch, M = Mobile
 const PLATFORM_CODES = { P: 'pc', S: 'playstation', X: 'xbox', N: 'switch', M: 'mobile' };
 
-const game = (id, name, genres, codes, online, image, from, to, icon) => ({
+const game = (id, name, genres, codes, online, art, from, to, icon) => ({
   id,
   name,
   genres,
   genre: getGenre(genres[0]).label,
   platforms: codes.split('').map(c => PLATFORM_CODES[c]),
   online,
-  image,
+  ...art,
   from,
   to,
   icon: icon || getGenre(genres[0]).icon,
@@ -224,6 +239,27 @@ export const getGame = (id) => GAMES.find(g => g.id === id) || GAMES[0];
 
 export const gamesInGenre = (genreId) =>
   genreId === 'all' ? GAMES : GAMES.filter(g => g.genres.includes(genreId));
+
+export const byOnline = (a, b) => b.online - a.online;
+
+// "PC, PlayStation and Xbox"
+export const platformList = (game) => {
+  const labels = game.platforms.map(id => getPlatform(id).label);
+  return labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}` : labels[0];
+};
+
+export const similarGames = (game, count = 12) =>
+  GAMES.filter(g => g.id !== game.id && g.genres.includes(game.genres[0])).sort(byOnline).slice(0, count);
+
+// Hand-picked spotlight for the home carousel.
+export const FEATURED = [
+  { id: 'marvelrivals', kicker: 'Most played this week', tagline: 'Team up as heroes and villains in fast 6v6 brawls across arenas you can tear apart.' },
+  { id: 'eldenring', kicker: 'Community favourite', tagline: 'Carve your own path through a vast, dangerous open world ruled by fallen demigods.' },
+  { id: 'helldivers2', kicker: 'Squad pick', tagline: 'Drop in with three friends and spread managed democracy, one airstrike at a time.' },
+  { id: 'phasmophobia', kicker: 'Horror night', tagline: 'Grab the EMF reader and your bravest friends. Something is waiting in the house.' },
+  { id: 'monsterhunter', kicker: 'New season', tagline: 'Track colossal beasts across living ecosystems and forge new gear from every hunt.' },
+  { id: 'cyberpunk', kicker: 'Story of the month', tagline: 'Chrome, choices and consequences in a neon open world that never sleeps.' },
+];
 
 export const PLAY_STYLES = [
   { id: 'Competitive', icon: FaFire },

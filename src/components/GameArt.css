@@ -6,6 +6,7 @@
   justify-content: center;
   color: #fff;
   flex-shrink: 0;
+  isolation: isolate;
 }
 
 .game-art > img {
@@ -15,13 +16,113 @@
   height: 100%;
   object-fit: cover;
   user-select: none;
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.game-art > img.is-loaded { opacity: 1; }
+
+/* Loading shimmer while the image downloads */
+.game-art.is-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.14) 45%, transparent 70%);
+  background-size: 220% 100%;
+  animation: art-shimmer 1.3s linear infinite;
+}
+
+@keyframes art-shimmer {
+  from { background-position: 130% 0; }
+  to { background-position: -90% 0; }
 }
 
 .game-art.has-image::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   pointer-events: none;
 }
+
+/* Icon-only fallback (small surfaces) */
+.game-art.no-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.32), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 9px);
+  pointer-events: none;
+}
+
+.game-art-icon { position: relative; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
+
+/* Poster fallback: designed box art built from the game's name, genre and colors */
+.game-art.has-poster { container-type: inline-size; }
+
+.game-art-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.35em;
+  padding: 9cqi 9cqi 10cqi;
+  text-align: left;
+  background:
+    radial-gradient(120% 70% at 85% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
+    linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, 0.55)),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 16px);
+}
+
+.poster-icon {
+  position: absolute;
+  right: -14%;
+  top: -6%;
+  width: 78%;
+  height: auto;
+  opacity: 0.22;
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
+}
+
+.poster-title {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.8rem, 13cqi, 3.4rem);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+
+.poster-genre {
+  position: relative;
+  align-self: flex-start;
+  padding: 0.25em 0.7em;
+  border-radius: 999px;
+  font-size: clamp(0.55rem, 5cqi, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+}
+
+/* Wide surfaces: smaller relative type, icon on the right */
+.game-art--hero .game-art-poster,
+.game-art--header .game-art-poster { padding: 6cqi 7cqi; justify-content: center; }
+.game-art--hero .poster-title,
+.game-art--header .poster-title { font-size: clamp(0.8rem, 7.5cqi, 4.2rem); max-width: 70%; }
+.game-art--hero .poster-genre,
+.game-art--header .poster-genre { font-size: clamp(0.55rem, 2.4cqi, 0.85rem); }
+.game-art--hero .poster-icon,
+.game-art--header .poster-icon { width: 46%; right: -4%; top: -18%; }

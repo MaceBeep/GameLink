@@ -1,24 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  FaBullhorn, FaComments, FaUserFriends, FaUsers, FaClock, FaFire, FaArrowRight,
-  FaBolt, FaTrophy, FaPlay, FaUserPlus, FaCheck, FaHeadset,
+  FaBullhorn, FaUserFriends, FaClock, FaFire, FaArrowRight, FaBolt, FaTrophy, FaPlay,
+  FaUserPlus, FaCheck, FaHeadset, FaPlus, FaChartLine,
 } from 'react-icons/fa';
 import { GiCrossedSwords, GiGamepad } from 'react-icons/gi';
 import PageMotion, { stagger, rise } from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
+import GameCard from '../components/GameCard';
+import Rail from '../components/Rail';
+import FeaturedCarousel from '../components/FeaturedCarousel';
 import { useApp } from '../context/AppContext';
-import { GAMES, GENRES, PLAYERS, getGame } from '../data/catalog';
+import { FEATURED, GENRES, PLAYERS, byOnline, getGame, gamesInGenre } from '../data/catalog';
+import { INITIAL_POSTS } from '../data/community';
 import './Home.css';
 
-const STATS = [
-  { label: 'Friends Online', value: 12, icon: FaUserFriends, tint: '#22c55e' },
-  { label: 'Active Squads', value: 348, icon: FaUsers, tint: '#8b5cf6' },
-  { label: 'Hours This Week', value: 26, icon: FaClock, tint: '#22d3ee' },
-  { label: 'Win Streak', value: 7, icon: FaFire, tint: '#f97316' },
+const HELLO_STATS = [
+  { label: 'Friends online', value: 12, icon: FaUserFriends, tint: '#22c55e' },
+  { label: 'Squads live', value: 348, icon: FaBullhorn, tint: '#a78bfa' },
+  { label: 'Win streak', value: 7, icon: FaFire, tint: '#f97316' },
 ];
+
+const WEEK = [
+  { day: 'Mon', hours: 2.5 }, { day: 'Tue', hours: 4 }, { day: 'Wed', hours: 1.5 }, { day: 'Thu', hours: 5 },
+  { day: 'Fri', hours: 6.5 }, { day: 'Sat', hours: 4.5 }, { day: 'Sun', hours: 2 },
+];
+
+const TRENDING = ['marvelrivals', 'valorant', 'cs2', 'fortnite', 'helldivers2', 'dbd', 'gta5', 'eldenring', 'monsterhunter', 'mlbb']
+  .map(getGame)
+  .sort(byOnline);
 
 const ACTIONS = [
   { verb: 'is looking for a squad in', icon: FaBullhorn },
@@ -28,9 +40,12 @@ const ACTIONS = [
   { verb: 'won a clutch round in', icon: GiCrossedSwords },
 ];
 
-// Hand-picked mix across genres and platforms.
-const HERO_IDS = ['apex', 'eldenring', 'dbd', 'gta5', 'cs2', 'eafc'];
-const TRENDING_IDS = ['valorant', 'cs2', 'fortnite', 'dbd', 'mlbb', 'genshin', 'gta5', 'eldenring'];
+// For each genre, the most-played game that has key art to show on its tile.
+const GENRE_TILES = GENRES.map(gn => {
+  const list = gamesInGenre(gn.id);
+  const cover = [...list].filter(g => g.hero).sort(byOnline)[0] || list[0];
+  return { ...gn, count: list.length, cover };
+});
 
 const randomActivity = (id) => {
   const player = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
@@ -71,7 +86,11 @@ function Home() {
   }, []);
 
   const onlineFriends = PLAYERS.filter(p => p.status !== 'offline').slice(0, 6);
-  const heroGames = HERO_IDS.map(getGame);
+  const inGame = PLAYERS.filter(p => p.status === 'ingame').length;
+  const myGames = user.games.map(getGame);
+  const liveSquads = INITIAL_POSTS.filter(p => p.startsIn === 'Now').slice(0, 4);
+  const maxHours = Math.max(...WEEK.map(d => d.hours));
+  const totalHours = WEEK.reduce((s, d) => s + d.hours, 0);
 
   const invite = (player) => {
     setInvited(list => [...list, player.id]);
@@ -80,145 +99,80 @@ function Home() {
 
   return (
     <PageMotion>
-      <section className="hero glass">
-        <div className="hero-orb hero-orb--a" />
-        <div className="hero-orb hero-orb--b" />
-        <div className="hero-copy">
-          <span className="hero-chip"><FaBolt /> Season 7 is live</span>
-          <h1>
-            Welcome back,<br />
-            <span className="gradient-text">{user.username}</span>
-          </h1>
-          <p>3 of your squadmates are in game right now. Jump in, find a lobby, or forge a new team.</p>
-          <div className="hero-actions">
-            <button className="btn btn--primary" onClick={() => navigate('/lfg')}>
-              <FaBullhorn /> Find a Squad
-            </button>
-            <button className="btn btn--ghost" onClick={() => navigate('/rooms')}>
-              <FaComments /> Open Game Rooms
-            </button>
-          </div>
+      <header className="home-hello">
+        <div className="hello-copy">
+          <span className="hello-chip"><FaBolt /> Season 7 is live</span>
+          <h1>Welcome back, <span className="gradient-text">{user.username}</span></h1>
+          <p>{inGame} of your squadmates are in game right now. Jump in, find a lobby, or forge a new team.</p>
         </div>
-        <div className="hero-orbit">
-          {heroGames.map((g, i) => (
-            <motion.div
-              key={g.id}
-              className="orbit-icon"
-              title={g.name}
-              animate={{ y: [0, -12, 0] }}
-              transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: 'easeInOut' }}
-              whileHover={{ scale: 1.15, rotate: -6 }}
-              onClick={() => navigate(`/rooms?game=${g.id}`)}
-            >
-              <GameArt game={g} className="orbit-art" />
+        <motion.div className="hello-stats" variants={stagger} initial="hidden" animate="show">
+          {HELLO_STATS.map(({ label, value, icon: Icon, tint }) => (
+            <motion.div key={label} className="hello-stat" variants={rise} style={{ '--c': tint }}>
+              <span className="hello-stat-icon"><Icon /></span>
+              <span className="hello-stat-text">
+                <b><CountUp to={value} /></b>
+                <small>{label}</small>
+              </span>
             </motion.div>
           ))}
-        </div>
-      </section>
+        </motion.div>
+      </header>
 
-      <motion.section className="stats" variants={stagger} initial="hidden" animate="show">
-        {STATS.map(({ label, value, icon: Icon, tint }) => (
-          <motion.div key={label} className="stat glass" variants={rise} whileHover={{ y: -4 }}>
-            <span className="stat-icon" style={{ color: tint, background: `${tint}22`, boxShadow: `0 0 24px -6px ${tint}` }}>
-              <Icon />
-            </span>
-            <div>
-              <div className="stat-value"><CountUp to={value} /></div>
-              <div className="stat-label">{label}</div>
-            </div>
-          </motion.div>
-        ))}
-      </motion.section>
+      <FeaturedCarousel items={FEATURED} />
 
-      <div className="section-head">
-        <h3 className="section-title"><FaFire /> Trending Now</h3>
-        <button className="btn btn--ghost btn--sm" onClick={() => navigate('/rooms')}>
-          All rooms <FaArrowRight />
-        </button>
-      </div>
+      <Rail
+        title="Jump back in"
+        icon={FaPlay}
+        action={<Link to="/games" className="btn btn--ghost btn--sm"><FaPlus /> Add games</Link>}
+      >
+        {myGames.map(g => <GameCard key={g.id} game={g} />)}
+        <Link to="/games" className="add-tile">
+          <span className="add-tile-icon"><FaPlus /></span>
+          <b>Add a game</b>
+          <small>Browse the library</small>
+        </Link>
+      </Rail>
 
-      <motion.section className="trending" variants={stagger} initial="hidden" animate="show">
-        {TRENDING_IDS.map(getGame).map(g => {
-          return (
-            <motion.button
-              key={g.id}
-              className="trend-card"
-              variants={rise}
-              whileHover={{ y: -6 }}
-              onClick={() => navigate(`/rooms?game=${g.id}`)}
-              style={{ '--from': g.from, '--to': g.to }}
-            >
-              <GameArt game={g} className="trend-art" iconClassName="trend-icon">
-                <span className="trend-join"><FaPlay /> Join room</span>
-              </GameArt>
-              <div className="trend-info">
-                <span className="trend-name">{g.name}</span>
-                <span className="trend-meta">
-                  <span className="trend-genre">{g.genre}</span>
-                  <span className="trend-online"><span className="pulse-dot" /> {g.online.toLocaleString()}</span>
-                </span>
-              </div>
-            </motion.button>
-          );
-        })}
-      </motion.section>
-
-      <div className="section-head">
-        <h3 className="section-title"><GiGamepad /> Browse by Genre</h3>
-        <button className="btn btn--ghost btn--sm" onClick={() => navigate('/games')}>
-          {GAMES.length} games <FaArrowRight />
-        </button>
-      </div>
-      <motion.section className="home-genres" variants={stagger} initial="hidden" animate="show">
-        {GENRES.map(({ id, label, icon: Icon, color }) => (
-          <motion.button
-            key={id}
-            variants={rise}
-            className="home-genre"
-            style={{ '--g': color }}
-            whileHover={{ y: -3 }}
-            onClick={() => navigate(`/games?genre=${id}`)}
-          >
-            <span className="home-genre-icon"><Icon /></span>
-            <span>{label}</span>
-          </motion.button>
-        ))}
-      </motion.section>
+      <Rail
+        title="Trending now"
+        icon={FaFire}
+        itemWidth="216px"
+        action={<Link to="/games" className="btn btn--ghost btn--sm">See all <FaArrowRight /></Link>}
+      >
+        {TRENDING.map((g, i) => <GameCard key={g.id} game={g} rank={i + 1} />)}
+      </Rail>
 
       <section className="home-cols">
         <div className="glass panel">
           <div className="panel-head">
-            <h3 className="section-title"><span className="pulse-dot" /> Live Activity</h3>
+            <h3 className="section-title"><FaBullhorn /> Live squads</h3>
+            <Link to="/lfg" className="btn btn--ghost btn--sm">LFG board <FaArrowRight /></Link>
           </div>
-          <div className="feed">
-            <AnimatePresence initial={false}>
-              {feed.map(({ id, player, action, game, time }) => {
-                const ActionIcon = action.icon;
-                return (
-                  <motion.div
-                    key={id}
-                    layout
-                    className="feed-item"
-                    initial={{ opacity: 0, x: -20, height: 0 }}
-                    animate={{ opacity: 1, x: 0, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                  >
-                    <Avatar name={player.name} colors={player.colors} size={38} status={player.status} />
-                    <div className="feed-body">
-                      <span><b>{player.name}</b> {action.verb} <b style={{ color: game.from }}>{game.name}</b></span>
-                      <span className="feed-time"><ActionIcon /> {time}</span>
-                    </div>
-                    <GameArt game={game} className="game-icon feed-game" />
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+          <div className="squad-list">
+            {liveSquads.map(post => {
+              const game = getGame(post.gameId);
+              const crew = [post.host, ...post.joined];
+              return (
+                <Link key={post.id} to={`/lfg?game=${game.id}`} className="squad-row" style={{ '--from': game.from }}>
+                  <GameArt game={game} variant="hero" className="squad-row-art" />
+                  <span className="squad-row-body">
+                    <span className="squad-row-game"><span className="pulse-dot" /> {game.name}</span>
+                    <span className="squad-row-title">{post.title}</span>
+                    <span className="squad-row-crew">
+                      {crew.map(m => <Avatar key={m.id} name={m.name} colors={m.colors} size={24} />)}
+                      <small>{crew.length}/{post.size} players</small>
+                    </span>
+                  </span>
+                  <FaArrowRight className="squad-row-go" />
+                </Link>
+              );
+            })}
           </div>
         </div>
 
         <div className="glass panel">
           <div className="panel-head">
-            <h3 className="section-title"><FaUserFriends /> Squadmates Online</h3>
+            <h3 className="section-title"><FaUserFriends /> Squadmates online</h3>
             <span className="panel-count">{onlineFriends.length}</span>
           </div>
           <div className="friends">
@@ -242,6 +196,91 @@ function Home() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      <div className="section-head">
+        <h3 className="section-title"><GiGamepad /> Browse by genre</h3>
+        <Link to="/games" className="btn btn--ghost btn--sm">Game library <FaArrowRight /></Link>
+      </div>
+      <motion.section className="genre-tiles" variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }}>
+        {GENRE_TILES.map(({ id, label, icon: Icon, color, count, cover }) => (
+          <motion.button
+            key={id}
+            variants={rise}
+            className="genre-tile"
+            style={{ '--g': color }}
+            whileHover={{ y: -4 }}
+            onClick={() => navigate(`/games?genre=${id}`)}
+          >
+            <GameArt game={cover} variant="hero" className="genre-tile-art" />
+            <span className="genre-tile-shade" />
+            <span className="genre-tile-icon"><Icon /></span>
+            <span className="genre-tile-text">
+              <b>{label}</b>
+              <small>{count} games · {cover.name}</small>
+            </span>
+            <FaArrowRight className="genre-tile-go" />
+          </motion.button>
+        ))}
+      </motion.section>
+
+      <section className="home-cols">
+        <div className="glass panel">
+          <div className="panel-head">
+            <h3 className="section-title"><span className="pulse-dot" /> Live activity</h3>
+          </div>
+          <div className="feed">
+            <AnimatePresence initial={false}>
+              {feed.map(({ id, player, action, game, time }) => {
+                const ActionIcon = action.icon;
+                return (
+                  <motion.div
+                    key={id}
+                    layout
+                    className="feed-item"
+                    initial={{ opacity: 0, x: -20, height: 0 }}
+                    animate={{ opacity: 1, x: 0, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                  >
+                    <Avatar name={player.name} colors={player.colors} size={38} status={player.status} />
+                    <div className="feed-body">
+                      <span><b>{player.name}</b> {action.verb} <Link to={`/games/${game.id}`} className="feed-game-link" style={{ color: game.from }}>{game.name}</Link></span>
+                      <span className="feed-time"><ActionIcon /> {time}</span>
+                    </div>
+                    <GameArt game={game} variant="cover" className="feed-game" />
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="glass panel week">
+          <div className="panel-head">
+            <h3 className="section-title"><FaChartLine /> Your week</h3>
+            <span className="week-total"><FaClock /> {totalHours}h played</span>
+          </div>
+          <div className="week-chart" role="img" aria-label={`Hours played this week: ${totalHours}`}>
+            {WEEK.map((d, i) => (
+              <div key={d.day} className="week-col">
+                <motion.span
+                  className="week-bar"
+                  initial={{ height: 0 }}
+                  animate={{ height: `${(d.hours / maxHours) * 100}%` }}
+                  transition={{ duration: 0.8, delay: 0.2 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <span className="week-tip">{d.hours}h</span>
+                </motion.span>
+                <small>{d.day}</small>
+              </div>
+            ))}
+          </div>
+          <div className="week-stats">
+            <div><b>58%</b><small>Win rate</small></div>
+            <div><b>41</b><small>Matches</small></div>
+            <div><b>3</b><small>New friends</small></div>
           </div>
         </div>
       </section>

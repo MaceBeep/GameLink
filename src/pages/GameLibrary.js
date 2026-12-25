@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { FaSearch, FaPlus, FaCheck, FaComments, FaFire, FaSortAlphaDown, FaUsers } from 'react-icons/fa';
+import { useSearchParams } from 'react-router-dom';
+import { FaSearch, FaFire, FaSortAlphaDown, FaTimes, FaThLarge, FaStream, FaArrowRight } from 'react-icons/fa';
 import { GiGamepad } from 'react-icons/gi';
-import PageMotion, { stagger, rise } from '../components/PageMotion';
+import PageMotion from '../components/PageMotion';
 import GameArt from '../components/GameArt';
+import GameCard from '../components/GameCard';
 import GenreBar from '../components/GenreBar';
-import { useApp } from '../context/AppContext';
-import { GAMES, GENRES, PLATFORMS, getGenre, getPlatform, gamesInGenre } from '../data/catalog';
+import Rail from '../components/Rail';
+import useTint from '../hooks/useTint';
+import { GAMES, GENRES, PLATFORMS, byOnline, getGenre, gamesInGenre } from '../data/catalog';
 import './GameLibrary.css';
 
 const SORTS = [
@@ -15,14 +16,23 @@ const SORTS = [
   { id: 'az', label: 'A–Z', icon: FaSortAlphaDown },
 ];
 
+const TOP = [...GAMES].sort(byOnline).slice(0, 10);
+const TOTAL_ONLINE = GAMES.reduce((sum, g) => sum + g.online, 0);
+
+// Two rows of box art that drift behind the header.
+const WITH_COVERS = GAMES.filter(g => g.cover).sort(byOnline);
+const WALL = [WITH_COVERS.slice(0, 9), WITH_COVERS.slice(9, 18)];
+
 function GameLibrary() {
-  const { user, setUser, notify } = useApp();
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const genre = params.get('genre') || 'all';
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState('all');
   const [sort, setSort] = useState('popular');
+  const [view, setView] = useState('rails');
+
+  const activeGenre = genre === 'all' ? null : getGenre(genre);
+  useTint(activeGenre?.color);
 
   const setGenre = (id) => {
     const next = new URLSearchParams(params);
@@ -30,70 +40,54 @@ function GameLibrary() {
     setParams(next, { replace: true });
   };
 
+  const filtering = genre !== 'all' || platform !== 'all' || query.trim() !== '';
+  const showRails = view === 'rails' && !filtering;
+
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = gamesInGenre(genre).filter(g =>
       (platform === 'all' || g.platforms.includes(platform)) &&
       (!q || g.name.toLowerCase().includes(q))
     );
-    return [...list].sort((a, b) => (sort === 'az' ? a.name.localeCompare(b.name) : b.online - a.online));
+    return [...list].sort((a, b) => (sort === 'az' ? a.name.localeCompare(b.name) : byOnline(a, b)));
   }, [genre, platform, query, sort]);
 
-  const toggleGame = (g) => {
-    const has = user.games.includes(g.id);
-    setUser(u => ({ ...u, games: has ? u.games.filter(id => id !== g.id) : [...u.games, g.id] }));
-    notify(has ? `Removed ${g.name} from your games` : `Added ${g.name} to your games`, has ? FaPlus : FaCheck);
-  };
-
-  const totalOnline = GAMES.reduce((sum, g) => sum + g.online, 0);
-  const activeGenre = genre === 'all' ? null : getGenre(genre);
+  const clearAll = () => { setQuery(''); setPlatform('all'); setGenre('all'); };
+  const genreTop = activeGenre && gamesInGenre(activeGenre.id).filter(g => g.hero).sort(byOnline)[0];
 
   return (
     <PageMotion>
-      <div className="lib-head">
-        <div>
-          <h1 className="page-title"><GiGamepad className="gradient-icon" /> Game Library</h1>
-          <p className="page-sub">
-            {GAMES.length} games across PC, PlayStation, Xbox, Switch and mobile · {totalOnline.toLocaleString()} players online
-          </p>
-        </div>
-        <div className="lib-platform-count">
-          {PLATFORMS.map(({ id, label, icon: Icon }) => (
-            <span key={id} className="lib-plat-stat" title={label}>
-              <Icon /> {GAMES.filter(g => g.platforms.includes(id)).length}
-            </span>
+      <section className="lib-hero">
+        <div className="lib-wall" aria-hidden="true">
+          {WALL.map((row, r) => (
+            <div key={r} className={`lib-wall-row ${r % 2 ? 'is-reverse' : ''}`}>
+              {[...row, ...row].map((g, i) => (
+                <GameArt key={`${g.id}-${i}`} game={g} variant="cover" className="lib-wall-cover" />
+              ))}
+            </div>
           ))}
         </div>
-      </div>
-
-      {genre === 'all' && (
-        <motion.section className="genre-tiles" variants={stagger} initial="hidden" animate="show">
-          {GENRES.map(gn => {
-            const list = gamesInGenre(gn.id);
-            const Icon = gn.icon;
-            const covers = [...list].sort((a, b) => b.online - a.online).slice(0, 3);
-            return (
-              <motion.button
-                key={gn.id}
-                variants={rise}
-                className="genre-tile"
-                style={{ '--g': gn.color }}
-                whileHover={{ y: -4 }}
-                onClick={() => setGenre(gn.id)}
+        <div className="lib-hero-shade" />
+        <div className="lib-hero-content">
+          <h1 className="page-title"><GiGamepad className="lib-title-icon" /> Game Library</h1>
+          <p className="page-sub">
+            {GAMES.length} games across PC, PlayStation, Xbox, Switch and mobile · <b>{TOTAL_ONLINE.toLocaleString()}</b> players online
+          </p>
+          <div className="lib-platform-count">
+            {PLATFORMS.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                className={`lib-plat-stat ${platform === id ? 'is-active' : ''}`}
+                onClick={() => setPlatform(platform === id ? 'all' : id)}
+                aria-label={`Filter by ${label}`}
+                aria-pressed={platform === id}
               >
-                <div className="genre-tile-covers">
-                  {covers.map((c, i) => (
-                    <GameArt key={c.id} game={c} className="genre-tile-cover" style={{ '--i': i }} />
-                  ))}
-                </div>
-                <span className="genre-tile-icon"><Icon /></span>
-                <span className="genre-tile-name">{gn.label}</span>
-                <span className="genre-tile-count">{list.length} games</span>
-              </motion.button>
-            );
-          })}
-        </motion.section>
-      )}
+                <Icon /> <span>{label}</span> <b>{GAMES.filter(g => g.platforms.includes(id)).length}</b>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <div className="lib-controls glass">
         <GenreBar value={genre} onChange={setGenre} pillId="lib-genre-pill" />
@@ -107,6 +101,7 @@ function GameLibrary() {
               onChange={e => setQuery(e.target.value)}
               aria-label="Search games"
             />
+            {query && <button className="lib-search-clear" onClick={() => setQuery('')} aria-label="Clear search"><FaTimes /></button>}
           </label>
           <div className="chip-row">
             <button className={`chip ${platform === 'all' ? 'chip--active' : ''}`} onClick={() => setPlatform('all')}>All platforms</button>
@@ -122,83 +117,66 @@ function GameLibrary() {
                 <Icon /> {label}
               </button>
             ))}
+            <span className="lib-view" role="group" aria-label="Layout">
+              <button className={view === 'rails' ? 'is-active' : ''} onClick={() => setView('rails')} aria-label="Show rows" aria-pressed={view === 'rails'} title="Rows by genre"><FaStream /></button>
+              <button className={view === 'grid' ? 'is-active' : ''} onClick={() => setView('grid')} aria-label="Show grid" aria-pressed={view === 'grid'} title="Grid"><FaThLarge /></button>
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="lib-result-line">
-        {activeGenre ? (
-          <span className="lib-result-genre" style={{ '--g': activeGenre.color }}>
-            <activeGenre.icon /> {activeGenre.label}
-          </span>
-        ) : <span className="lib-result-genre"><GiGamepad /> All genres</span>}
-        <span>{visible.length} {visible.length === 1 ? 'game' : 'games'}</span>
-      </div>
-
-      <motion.div layout className="lib-grid">
-        <AnimatePresence mode="popLayout">
-          {visible.map(g => {
-            const has = user.games.includes(g.id);
+      {showRails ? (
+        <div className="lib-rails">
+          <Rail title="Most played right now" icon={FaFire} itemWidth="216px">
+            {TOP.map((g, i) => <GameCard key={g.id} game={g} rank={i + 1} />)}
+          </Rail>
+          {GENRES.map(gn => {
+            const list = gamesInGenre(gn.id).sort(byOnline);
             return (
-              <motion.article
-                key={g.id}
-                layout
-                className={`lib-card glass ${has ? 'is-mine' : ''}`}
-                style={{ '--from': g.from, '--to': g.to }}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                whileHover={{ y: -5 }}
+              <Rail
+                key={gn.id}
+                title={gn.label}
+                icon={gn.icon}
+                className="lib-genre-rail"
+                action={<button className="btn btn--ghost btn--sm" onClick={() => setGenre(gn.id)}>See all {list.length} <FaArrowRight /></button>}
               >
-                <GameArt game={g} className="lib-cover" iconClassName="lib-cover-icon">
-                  <span className="lib-online"><span className="pulse-dot" /> {g.online.toLocaleString()}</span>
-                  {has && <span className="lib-mine"><FaCheck /> In your games</span>}
-                </GameArt>
-                <div className="lib-body">
-                  <h3 className="lib-name" title={g.name}>{g.name}</h3>
-                  <div className="lib-genres">
-                    {g.genres.map(id => {
-                      const gn = getGenre(id);
-                      return (
-                        <button key={id} className="lib-genre" style={{ '--g': gn.color }} onClick={() => setGenre(id)}>
-                          <gn.icon /> {gn.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="lib-foot">
-                    <div className="lib-plats">
-                      {g.platforms.map(pid => {
-                        const pl = getPlatform(pid);
-                        return <span key={pid} title={pl.label}><pl.icon /></span>;
-                      })}
-                    </div>
-                    <div className="lib-actions">
-                      <button className="icon-btn lib-room" onClick={() => navigate(`/rooms?game=${g.id}`)} aria-label={`Open ${g.name} room`} title="Open room">
-                        <FaComments />
-                      </button>
-                      <button
-                        className={`btn btn--sm ${has ? 'btn--success' : 'btn--primary'}`}
-                        onClick={() => toggleGame(g)}
-                        aria-label={has ? `Remove ${g.name}` : `Add ${g.name}`}
-                      >
-                        {has ? <><FaCheck /> Added</> : <><FaPlus /> Add</>}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </motion.article>
+                {list.slice(0, 14).map(g => <GameCard key={g.id} game={g} />)}
+              </Rail>
             );
           })}
-        </AnimatePresence>
-      </motion.div>
-
-      {visible.length === 0 && (
-        <div className="lib-empty glass">
-          <FaUsers />
-          <h3>No games match</h3>
-          <p>Try another genre or platform.</p>
         </div>
+      ) : (
+        <>
+          {activeGenre && (
+            <section className="lib-genre-banner" style={{ '--g': activeGenre.color }}>
+              {genreTop && <GameArt game={genreTop} variant="hero" className="lib-genre-banner-art" />}
+              <span className="lib-genre-banner-shade" />
+              <span className="lib-genre-banner-icon"><activeGenre.icon /></span>
+              <div>
+                <h2>{activeGenre.label}</h2>
+                <p>{gamesInGenre(activeGenre.id).length} games · {gamesInGenre(activeGenre.id).reduce((s, g) => s + g.online, 0).toLocaleString()} players online</p>
+              </div>
+            </section>
+          )}
+
+          <div className="lib-result-line">
+            <span>{visible.length} {visible.length === 1 ? 'game' : 'games'}</span>
+            {filtering && <button className="lib-clear" onClick={clearAll}><FaTimes /> Clear filters</button>}
+          </div>
+
+          <div className="lib-grid">
+            {visible.map(g => <GameCard key={g.id} game={g} />)}
+          </div>
+
+          {visible.length === 0 && (
+            <div className="empty-state glass">
+              <FaSearch />
+              <h3>No games match</h3>
+              <p>Try another genre, platform or search.</p>
+              <button className="btn btn--ghost" onClick={clearAll}>Clear filters</button>
+            </div>
+          )}
+        </>
       )}
     </PageMotion>
   );
