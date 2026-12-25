@@ -3,14 +3,16 @@ import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaPlus, FaTimes, FaTrophy, FaFire, FaCouch, FaHeadset, FaHourglassHalf, FaLock,
-  FaCheck, FaSignOutAlt, FaBullhorn, FaMinus, FaUsers,
+  FaCheck, FaSignOutAlt, FaBullhorn, FaMinus, FaUsers, FaLayerGroup,
 } from 'react-icons/fa';
+import { GiGamepad } from 'react-icons/gi';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLATFORMS, byOnline, findGame, getGame, getPlatform, gamesInGenre } from '../data/catalog';
+import Dropdown from '../components/Dropdown';
+import { GAMES, GENRES, PLATFORMS, byOnline, findGame, getGame, getPlatform, gamesInGenre } from '../data/catalog';
 import { INITIAL_POSTS } from '../data/community';
 import './LFGBoard.css';
 
@@ -18,6 +20,8 @@ const EMPTY_FORM = { gameId: 'valorant', title: '', rank: '', size: 5, vibe: 'Co
 const knownGame = (id) => (id && findGame(id) ? id : null);
 // The post form's game picker shows this many games; searching narrows it down.
 const PICK_MAX = 36;
+const PLATFORM_OPTIONS = [{ id: 'all', label: 'All platforms' }, ...PLATFORMS.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon }))];
+const VIBES = [{ id: 'All', label: 'Any vibe' }, { id: 'Competitive', icon: FaFire }, { id: 'Chill', icon: FaCouch }];
 
 function LFGBoard() {
   const { user, notify } = useApp();
@@ -61,6 +65,10 @@ function LFGBoard() {
   const picked = findGame(form.gameId);
   if (picked && !pickList.includes(picked)) pickList.unshift(picked);
 
+  const genreOptions = [
+    { id: 'all', label: 'All genres' },
+    ...GENRES.filter(gn => postedGames.some(g => g.genres.includes(gn.id))).map(gn => ({ id: gn.id, label: gn.label, icon: gn.icon })),
+  ];
   const changeGenre = (id) => { setGenre(id); setGameFilter('all'); };
   const liveCount = posts.filter(p => p.startsIn === 'Now').length;
   const openSpots = posts.reduce((sum, p) => sum + Math.max(0, p.size - 1 - p.joined.length), 0);
@@ -102,51 +110,41 @@ function LFGBoard() {
     <PageMotion>
       <div className="lfg-top">
         <div>
-          <h1 className="page-title"><FaBullhorn className="gradient-icon" /> LFG Board</h1>
-          <p className="page-sub">{posts.length} squads recruiting right now. Find yours.</p>
+          <h1 className="page-title"><FaBullhorn /> LFG Board</h1>
+          <p className="page-sub lfg-sub">
+            <span>{posts.length} squads recruiting</span>
+            <span><span className="pulse-dot is-live" /> {liveCount} live now</span>
+            <span>{openSpots} open spots</span>
+          </p>
         </div>
-        <div className="lfg-top-right">
-          <div className="lfg-stats">
-            <span><span className="pulse-dot is-live" /> <b>{liveCount}</b> live now</span>
-            <span><FaUsers /> <b>{openSpots}</b> open spots</span>
-          </div>
-          <button className="btn btn--primary" onClick={() => setModal(true)}><FaPlus /> Create Post</button>
-        </div>
+        <button className="btn btn--primary" onClick={() => setModal(true)}><FaPlus /> Create Post</button>
       </div>
 
-      <div className="lfg-filters glass">
-        <GenreBar value={genre} onChange={changeGenre} games={postedGames} pillId="lfg-genre-pill" hideEmpty />
-        <div className="game-filter">
-          <button className={`gf ${gameFilter === 'all' ? 'is-active' : ''}`} onClick={() => setGameFilter('all')}>
+      <div className="lfg-filters">
+        <div className="filter-row">
+          <div className="segmented" role="group" aria-label="Vibe">
+            {VIBES.map(({ id, label, icon: Icon }) => (
+              <button key={id} className={vibe === id ? 'is-active' : ''} onClick={() => setVibe(id)} aria-pressed={vibe === id}>
+                {vibe === id && <motion.span layoutId="vibe-pill" className="seg-pill" />}
+                <span className="seg-label">{Icon && <Icon />} {label || id}</span>
+              </button>
+            ))}
+          </div>
+          <Dropdown label="Genre" icon={GiGamepad} value={genre} options={genreOptions} onChange={changeGenre} />
+          <Dropdown label="Platform" icon={FaLayerGroup} value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} />
+          <span className="lfg-count">{visible.length} {visible.length === 1 ? 'squad' : 'squads'}</span>
+        </div>
+        <div className="game-filter" role="group" aria-label="Game">
+          <button className={`gf ${gameFilter === 'all' ? 'is-active' : ''}`} onClick={() => setGameFilter('all')} aria-pressed={gameFilter === 'all'}>
             <span className="gf-icon gf-all"><FaUsers /></span>
-            <span>All</span>
+            <span>All games</span>
           </button>
           {barGames.map(g => (
-            <button key={g.id} className={`gf ${gameFilter === g.id ? 'is-active' : ''}`} onClick={() => setGameFilter(g.id)} title={g.name}>
+            <button key={g.id} className={`gf ${gameFilter === g.id ? 'is-active' : ''}`} onClick={() => setGameFilter(g.id)} title={g.name} aria-pressed={gameFilter === g.id}>
               <GameArt game={g} className="gf-icon game-icon" />
               <span>{g.name.split(' ')[0]}</span>
             </button>
           ))}
-        </div>
-        <div className="filter-row">
-          <div className="segmented">
-            {['All', 'Competitive', 'Chill'].map(v => (
-              <button key={v} className={vibe === v ? 'is-active' : ''} onClick={() => setVibe(v)}>
-                {vibe === v && <motion.span layoutId="vibe-pill" className="seg-pill" />}
-                <span className="seg-label">
-                  {v === 'Competitive' && <FaFire />}{v === 'Chill' && <FaCouch />} {v}
-                </span>
-              </button>
-            ))}
-          </div>
-          <div className="chip-row">
-            <button className={`chip ${platform === 'all' ? 'chip--active' : ''}`} onClick={() => setPlatform('all')}>All platforms</button>
-            {PLATFORMS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={`chip ${platform === id ? 'chip--active' : ''}`} onClick={() => setPlatform(id)} title={label}>
-                <Icon /> {label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -182,12 +180,12 @@ function LFGBoard() {
                   </div>
                   <h3 className="squad-title">{post.title}</h3>
                   <div className="squad-tags">
-                    <span className="tag"><FaTrophy /> {post.rank}</span>
-                    <span className="tag"><PlatIcon /> {plat.label}</span>
-                    <span className={`tag tag--${post.vibe.toLowerCase()}`}>
+                    <span><FaTrophy /> {post.rank}</span>
+                    <span><PlatIcon /> {plat.label}</span>
+                    <span className={`squad-vibe is-${post.vibe.toLowerCase()}`}>
                       {post.vibe === 'Competitive' ? <FaFire /> : <FaCouch />} {post.vibe}
                     </span>
-                    {post.mic && <span className="tag"><FaHeadset /> Mic on</span>}
+                    {post.mic && <span><FaHeadset /> Mic</span>}
                   </div>
                   <div className="squad-foot">
                     <div className="slots">

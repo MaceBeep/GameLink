@@ -1,19 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaSearch, FaBell, FaBolt, FaUserPlus, FaBullhorn, FaTrophy, FaPlus, FaChevronRight } from 'react-icons/fa';
+import { FaSearch, FaBell, FaUserPlus, FaBullhorn, FaTrophy, FaPlus, FaChevronRight } from 'react-icons/fa';
 import Avatar from './Avatar';
 import { useApp } from '../context/AppContext';
 import { findGame } from '../data/catalog';
 import './Topbar.css';
 
+// Pages that have no heading of their own get one here; the others already show theirs.
 const TITLES = {
-  '/': 'Home',
-  '/games': 'Game Library',
   '/rooms': 'Game Rooms',
-  '/lfg': 'LFG Board',
-  '/players': 'Find Players',
-  '/profile': 'Profile',
 };
 
 const INITIAL_NOTIFS = [
@@ -33,7 +29,6 @@ function Topbar() {
   const panelRef = useRef(null);
 
   const unread = notifs.filter(n => n.unread).length;
-  const xpPct = Math.round((user.xp / user.xpNext) * 100);
 
   // Breadcrumb for game pages: Game Library > Game name
   const gameMatch = pathname.match(/^\/games\/([^/]+)$/);
@@ -58,7 +53,9 @@ function Topbar() {
   };
 
   return (
-    <header className="topbar">
+    <header className={`topbar ${crumbGame || TITLES[pathname] ? 'has-title' : ''}`}>
+      {/* Phones have no sidebar, so the brand stands in when the page has no title here */}
+      <Link to="/" className="topbar-brand">Forge<span>Link</span></Link>
       <div className="topbar-title">
         {crumbGame ? (
           <>
@@ -67,7 +64,7 @@ function Topbar() {
             <h2 className="crumb-current">{crumbGame.name}</h2>
           </>
         ) : (
-          <h2>{TITLES[pathname] || 'ForgeLink'}</h2>
+          TITLES[pathname] && <h2>{TITLES[pathname]}</h2>
         )}
       </div>
 
@@ -78,15 +75,11 @@ function Topbar() {
       </button>
 
       <div className="topbar-actions">
-        <button className="btn btn--primary btn--sm topbar-new" onClick={() => navigate('/lfg?new=1')} aria-label="New squad post" title="New squad post">
-          <FaPlus /> <span>New squad</span>
-        </button>
-
-        <div className="xp-pill" title={`${user.xp.toLocaleString()} / ${user.xpNext.toLocaleString()} XP`}>
-          <FaBolt className="xp-bolt" />
-          <span className="xp-level">LV {user.level}</span>
-          <span className="xp-track"><motion.span className="xp-fill" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1.2, ease: 'easeOut' }} /></span>
-        </div>
+        {pathname !== '/lfg' && (
+          <button className="btn btn--ghost btn--sm topbar-new" onClick={() => navigate('/lfg?new=1')} aria-label="New squad post" title="New squad post">
+            <FaPlus /> <span>New squad</span>
+          </button>
+        )}
 
         <div className="notif-wrap" ref={panelRef}>
           <button className={`icon-btn ${open ? 'is-open' : ''}`} onClick={() => setOpen(o => !o)} aria-label="Notifications" aria-expanded={open}>

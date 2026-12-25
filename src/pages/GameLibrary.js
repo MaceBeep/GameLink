@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FaSearch, FaFire, FaSortAlphaDown, FaTimes, FaThLarge, FaStream, FaArrowRight, FaCalendarAlt, FaGlobeAmericas } from 'react-icons/fa';
+import { FaSearch, FaFire, FaSortAlphaDown, FaTimes, FaThLarge, FaStream, FaArrowRight, FaCalendarAlt, FaGlobeAmericas, FaLayerGroup, FaHistory, FaSort } from 'react-icons/fa';
 import { GiGamepad } from 'react-icons/gi';
 import PageMotion from '../components/PageMotion';
 import GameArt from '../components/GameArt';
 import GameCard from '../components/GameCard';
 import GenreBar from '../components/GenreBar';
+import Dropdown from '../components/Dropdown';
 import Rail from '../components/Rail';
 import useTint from '../hooks/useTint';
 import { ERAS, GAMES, GENRES, PLATFORMS, byOnline, getEra, getGenre, gamesInGenre } from '../data/catalog';
@@ -24,6 +25,8 @@ const SORTS = [
 const TOP = [...GAMES].sort(byOnline).slice(0, 10);
 const TOTAL_ONLINE = GAMES.reduce((sum, g) => sum + g.online, 0);
 const OLDEST = Math.min(...GAMES.map(g => g.year).filter(Boolean));
+const PLATFORM_OPTIONS = [{ id: 'all', label: 'All platforms' }, ...PLATFORMS.map(p => ({ id: p.id, label: p.label, icon: p.icon }))];
+const ERA_OPTIONS = [{ id: 'all', label: 'Any year' }, ...ERAS.map(e => ({ id: e.id, label: e.label, icon: e.icon, hint: e.range }))];
 const ERA_RAILS = [
   { era: getEra('new'), title: 'New releases' },
   { era: getEra('retro'), title: 'Retro classics' },
@@ -164,24 +167,10 @@ function GameLibrary() {
         </div>
         <div className="lib-hero-shade" />
         <div className="lib-hero-content">
-          <h1 className="page-title"><GiGamepad className="lib-title-icon" /> Game Library</h1>
+          <h1 className="page-title"><GiGamepad /> Game Library</h1>
           <p className="page-sub">
-            {GAMES.length} games from {OLDEST} to today across PC, PlayStation, Xbox, Nintendo and mobile · <b>{TOTAL_ONLINE.toLocaleString()}</b> players online.
-            Search finds thousands more.
+            {GAMES.length} games from {OLDEST} to today, {TOTAL_ONLINE.toLocaleString()} players online. Search finds thousands more.
           </p>
-          <div className="lib-platform-count">
-            {PLATFORMS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                className={`lib-plat-stat ${platform === id ? 'is-active' : ''}`}
-                onClick={() => setPlatform(platform === id ? 'all' : id)}
-                aria-label={`Filter by ${label}`}
-                aria-pressed={platform === id}
-              >
-                <Icon /> <span>{label}</span> <b>{GAMES.filter(g => g.platforms.includes(id)).length}</b>
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -199,34 +188,18 @@ function GameLibrary() {
             />
             {query && <button className="lib-search-clear" onClick={() => setQuery('')} aria-label="Clear search"><FaTimes /></button>}
           </label>
-          <div className="chip-row">
-            <button className={`chip ${platform === 'all' ? 'chip--active' : ''}`} onClick={() => setPlatform('all')}>All platforms</button>
-            {PLATFORMS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={`chip ${platform === id ? 'chip--active' : ''}`} onClick={() => setPlatform(id)}>
-                <Icon /> {label}
-              </button>
-            ))}
-          </div>
-          <div className="chip-row lib-eras" role="group" aria-label="Release era">
-            {ERAS.map(({ id, label, range, icon: Icon, color }) => (
-              <button
-                key={id}
-                className={`chip lib-era ${era?.id === id ? 'chip--active' : ''}`}
-                style={{ '--era': color }}
-                onClick={() => setEra(era?.id === id ? null : id)}
-                aria-pressed={era?.id === id}
-                title={range}
-              >
-                <Icon /> {label}
-              </button>
-            ))}
-          </div>
+          <Dropdown label="Platform" icon={FaLayerGroup} value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} />
+          <Dropdown label="Release year" icon={FaHistory} value={era ? era.id : 'all'} options={ERA_OPTIONS} onChange={setEra} />
           <div className="lib-sort">
-            {SORTS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={`chip ${sort === id ? 'chip--active' : ''}`} onClick={() => setSort(id)}>
-                <Icon /> {label}
-              </button>
-            ))}
+            <Dropdown
+              label="Sort"
+              icon={FaSort}
+              value={sort}
+              options={SORTS.map(s => ({ id: s.id, label: s.label, icon: s.icon }))}
+              onChange={setSort}
+              align="right"
+              className="lib-sort-dd"
+            />
             <span className="lib-view" role="group" aria-label="Layout">
               <button className={view === 'rails' ? 'is-active' : ''} onClick={() => setView('rails')} aria-label="Show rows" aria-pressed={view === 'rails'} title="Rows by genre"><FaStream /></button>
               <button className={view === 'grid' ? 'is-active' : ''} onClick={() => setView('grid')} aria-label="Show grid" aria-pressed={view === 'grid'} title="Grid"><FaThLarge /></button>

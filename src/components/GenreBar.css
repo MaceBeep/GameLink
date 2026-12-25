@@ -1,68 +1,50 @@
 .genre-bar {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding: 4px 2px 10px;
-  scrollbar-width: thin;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
   scroll-snap-type: x proximity;
-  mask-image: linear-gradient(90deg, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
 }
+
+.genre-bar::-webkit-scrollbar { display: none; }
 
 .genre-chip {
   position: relative;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px 7px 7px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 13px 0 11px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-2);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   scroll-snap-align: start;
-  transition: color 0.2s, border-color 0.2s, transform 0.2s;
+  transition: color 0.15s, background 0.15s;
 }
 
-.genre-chip:hover { color: var(--text-1); border-color: var(--g); transform: translateY(-1px); }
+.genre-chip:hover { color: var(--text-1); background: rgba(255, 255, 255, 0.09); }
 
+/* Active genre: tinted with its own color */
 .genre-chip-pill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--g) 38%, transparent), color-mix(in srgb, var(--g) 12%, transparent));
-  border: 1px solid var(--g);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--g) 40%, transparent);
+  background: color-mix(in srgb, var(--g) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 60%, transparent);
 }
 
 .genre-chip.is-active { color: #fff; }
 
 .genre-chip-icon,
-.genre-chip-label,
-.genre-chip-count { position: relative; z-index: 1; }
+.genre-chip-label { position: relative; z-index: 1; }
 
-.genre-chip-icon {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--g) 22%, transparent);
-  color: var(--g);
-  font-size: 0.95rem;
-}
-
-.genre-chip.is-active .genre-chip-icon { background: var(--g); color: #fff; }
-
-.genre-chip-count {
-  font-size: 0.72rem;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text-3);
-}
-
-.genre-chip.is-active .genre-chip-count { background: rgba(0, 0, 0, 0.28); color: #fff; }
+.genre-chip-icon { display: grid; place-items: center; font-size: 0.95rem; opacity: 0.7; transition: color 0.15s, opacity 0.15s; }
+.genre-chip:hover .genre-chip-icon { opacity: 1; }
+.genre-chip.is-active .genre-chip-icon { color: var(--g); opacity: 1; filter: brightness(1.3); }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaComments, FaPlus, FaCheck, FaChevronLeft, FaChevronRight, FaFire, FaArrowRight } from 'react-icons/fa';
+import { FaComments, FaPlus, FaCheck, FaChevronLeft, FaChevronRight, FaArrowRight } from 'react-icons/fa';
 import GameArt, { GameLogo } from './GameArt';
 import { useApp } from '../context/AppContext';
 import useTint from '../hooks/useTint';
@@ -55,13 +55,13 @@ function FeaturedCarousel({ items }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: 'easeInOut' }}
         >
-          <GameArt game={game} variant="hero" poster className="feature-art" />
+          <GameArt game={game} variant="hero" poster ambient className="feature-art" />
         </motion.div>
       </AnimatePresence>
       <div className="feature-shade" />
 
       <div className="feature-content">
-        <span className="feature-kicker"><FaFire /> {kicker}</span>
+        <span className="feature-kicker">{kicker}</span>
         <AnimatePresence mode="wait">
           <motion.div
             key={game.id}
@@ -74,11 +74,10 @@ function FeaturedCarousel({ items }) {
             <h2 className="feature-title"><GameLogo game={game} className="feature-logo" /></h2>
             <p className="feature-tagline">{tagline}</p>
             <div className="feature-meta">
-              <span className="feature-online"><span className="pulse-dot is-live" /> {game.online.toLocaleString()} playing now</span>
-              {game.genres.map(id => {
-                const gn = getGenre(id);
-                return <Link key={id} to={`/games?genre=${id}`} className="feature-genre" style={{ '--g': gn.color }}><gn.icon /> {gn.label}</Link>;
-              })}
+              <span className="feature-online"><span className="pulse-dot is-live" /> {game.online.toLocaleString()} playing</span>
+              {game.genres.map(id => (
+                <Link key={id} to={`/games?genre=${id}`} className="feature-genre">{getGenre(id).label}</Link>
+              ))}
               <span className="feature-plats">
                 {game.platforms.map(pid => {
                   const pl = getPlatform(pid);

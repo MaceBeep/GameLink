@@ -9,10 +9,10 @@ const failedImages = new Set();
  *   fill      the image covers the box
  *   frame     the image sits whole in the middle, over a blurred copy of itself
  *             (box art or an app icon in a shape it doesn't match; large surfaces only)
- *   backdrop  only the blurred copy, as atmosphere behind wide headers
+ *   backdrop  only the blurred copy, as atmosphere behind text (ambient headers)
  *   logo      a transparent logo on a dark stage in the game's colors
  */
-function candidatesFor(game, variant, large) {
+function candidatesFor(game, variant, large, ambient) {
   const out = [];
   const add = (src, mode = 'fill', kind = null) => {
     if (src && !out.some(c => c.src === src)) out.push({ src, mode, kind });
@@ -24,7 +24,7 @@ function candidatesFor(game, variant, large) {
   const p = game.poster;
   if (p) {
     let mode = 'frame';
-    if (variant === 'hero') mode = 'backdrop';
+    if (ambient) mode = 'backdrop';
     else if (p.kind === 'logo') mode = 'logo';
     else if (!large) mode = 'fill';
     else if (variant === 'cover' && p.kind === 'box' && p.ratio > 0.5 && p.ratio < 0.9) mode = 'fill';
@@ -39,9 +39,11 @@ function candidatesFor(game, variant, large) {
  * poster:  marks a larger surface: pictures that don't match the box's shape are framed
  *          instead of cropped, and a game with no picture gets a styled poster with its
  *          name instead of just the genre icon.
+ * ambient: a decorative background behind text (page headers, banners): small pictures
+ *          are shown blurred rather than stretched.
  */
-function GameArt({ game, variant = 'header', poster = false, className = '', iconClassName = '', style, children, ...rest }) {
-  const candidates = candidatesFor(game, variant, poster);
+function GameArt({ game, variant = 'header', poster = false, ambient = false, className = '', iconClassName = '', style, children, ...rest }) {
+  const candidates = candidatesFor(game, variant, poster, ambient);
   const [, setFailCount] = useState(0);
   const [loadedSrc, setLoadedSrc] = useState(null);
 

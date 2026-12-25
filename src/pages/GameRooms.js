@@ -9,10 +9,13 @@ import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
-import GenreBar from '../components/GenreBar';
-import { GAMES, PLAYERS, findGame, getGame, getGenre, getPlatform, gamesInGenre, isWebGameId } from '../data/catalog';
+import Dropdown from '../components/Dropdown';
+import { GAMES, GENRES, PLAYERS, findGame, getGame, getGenre, getPlatform, gamesInGenre, isWebGameId } from '../data/catalog';
 import { ROOM_UNREAD } from '../data/community';
+import { GiGamepad } from 'react-icons/gi';
 import './GameRooms.css';
+
+const GENRE_OPTIONS = [{ id: 'all', label: 'All genres' }, ...GENRES.map(gn => ({ id: gn.id, label: gn.label, icon: gn.icon }))];
 
 const CHANNELS = [
   { id: 'general', icon: FaHashtag, label: 'general' },
@@ -171,12 +174,12 @@ function GameRooms() {
   return (
     <PageMotion className="rooms">
       <aside className={`rooms-list ${mobileChat ? 'm-hide' : ''}`}>
-        <div className="rooms-search">
-          <FaSearch />
-          <input placeholder={`Find a room (${GAMES.length})`} value={roomSearch} onChange={e => setRoomSearch(e.target.value)} />
-        </div>
-        <div className="rooms-genres">
-          <GenreBar value={roomGenre} onChange={setRoomGenre} pillId="rooms-genre-pill" />
+        <div className="rooms-find">
+          <div className="rooms-search">
+            <FaSearch />
+            <input placeholder={`Find a room (${GAMES.length})`} value={roomSearch} onChange={e => setRoomSearch(e.target.value)} aria-label="Find a room" />
+          </div>
+          <Dropdown label="Genre" icon={GiGamepad} value={roomGenre} options={GENRE_OPTIONS} onChange={setRoomGenre} align="right" compact />
         </div>
         {rooms.length === 0 && <p className="rooms-none">No rooms found</p>}
         <div className="rooms-scroll">
@@ -213,7 +216,7 @@ function GameRooms() {
 
       <section className={`chat ${mobileChat ? '' : 'm-hide'}`}>
         <header className="chat-head" style={{ '--from': game.from, '--to': game.to }}>
-          <GameArt game={game} variant="hero" className="chat-head-art" iconClassName="chat-head-art-icon" />
+          <GameArt game={game} variant="hero" ambient className="chat-head-art" iconClassName="chat-head-art-icon" />
           <button className="chat-back" onClick={() => setMobileChat(false)} aria-label="Back to rooms"><FaArrowLeft /></button>
           <GameArt game={game} variant="cover" className="chat-head-icon" />
           <div className="chat-head-text">
@@ -367,7 +370,7 @@ function GameRooms() {
           if (!group.length) return null;
           return (
             <div key={status} className="member-group">
-              <span className={`member-group-label st-${status}`}>{label} — {group.length}</span>
+              <span className="member-group-label">{label} — {group.length}</span>
               {group.map(m => (
                 <Link key={m.id} to={`/players?q=${encodeURIComponent(m.name)}`} className={`member ${status === 'offline' ? 'is-off' : ''}`} title={`View ${m.name}`}>
                   <Avatar name={m.name} colors={m.colors} size={34} status={m.status} />

@@ -8,9 +8,7 @@
   width: var(--sidebar-w);
   z-index: 50;
   container: sb / inline-size;
-  background:
-    radial-gradient(120% 40% at 0% 0%, rgba(139, 92, 246, 0.13), transparent 70%),
-    rgba(9, 9, 17, 0.94);
+  background: #0a0a10;
   border-right: 1px solid var(--border);
   transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -42,7 +40,7 @@
   font-size: 27px;
   color: #fff;
   background: var(--grad);
-  box-shadow: 0 10px 28px -8px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: transform 0.25s;
 }
 
@@ -82,13 +80,23 @@
 .side-item:hover { color: var(--text-1); background: var(--surface); }
 .side-item.is-active { color: #fff; }
 
+/* Active page: a quiet highlight with a thin accent bar on the left edge */
 .side-pill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.36), rgba(236, 72, 153, 0.2));
-  border: 1px solid rgba(139, 92, 246, 0.6);
-  box-shadow: 0 0 22px -4px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.side-pill::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
 }
 
 .side-icon { position: relative; font-size: 20px; flex-shrink: 0; }
@@ -104,7 +112,7 @@
   border-radius: 50%;
   font-size: 0;
   background: var(--text-3);
-  box-shadow: 0 0 0 2px #0b0b15;
+  box-shadow: 0 0 0 2px #0a0a10;
 }
 
 .side-badge--muted { display: none; }
@@ -179,7 +187,7 @@
   transition: border-radius 0.25s, transform 0.2s, box-shadow 0.2s;
 }
 
-.side-game-link:hover .side-game { border-radius: 14px; transform: translateY(-1px); box-shadow: 0 8px 18px -8px var(--from); }
+.side-game-link:hover .side-game { border-radius: 14px; }
 
 .sb-game-text { display: none; }
 
@@ -194,10 +202,10 @@
   display: grid;
   place-items: center;
   font-size: 0.66rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
-  background: var(--danger);
-  box-shadow: 0 0 0 3px #0b0b15;
+  background: #3a3a4c;
+  box-shadow: 0 0 0 3px #0a0a10;
 }
 
 .sb-empty {
@@ -224,7 +232,7 @@
   transition: border-color 0.2s, background 0.2s;
 }
 
-.sidebar-me.is-active, .sidebar-me:hover { border-color: var(--accent); }
+.sidebar-me.is-active, .sidebar-me:hover { border-color: rgba(255, 255, 255, 0.16); }
 .sb-me-text { display: none; }
 
 /* ---------- Expanded sidebar ---------- */
@@ -258,11 +266,12 @@
     white-space: nowrap;
   }
 
-  .sb-heading b { padding: 1px 7px; border-radius: 999px; font-size: 0.66rem; color: #4ade80; background: rgba(34, 197, 94, 0.14); letter-spacing: 0.02em; }
+  .sb-heading b { font-size: 0.68rem; font-weight: 700; color: var(--text-2); letter-spacing: 0.02em; }
 
   .sidebar-nav { align-items: stretch; gap: 2px; padding: 0 12px; margin-top: 8px; }
 
-  .side-item { width: auto; height: 44px; justify-content: flex-start; gap: 13px; padding: 0 13px; border-radius: 12px; }
+  .side-item { width: auto; height: 42px; justify-content: flex-start; gap: 13px; padding: 0 13px; border-radius: 11px; }
+  .side-pill::before { left: -12px; top: 11px; bottom: 11px; }
   .side-icon { font-size: 18px; }
   .side-label { display: block; position: relative; font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
   .side-tooltip { display: none; }
@@ -286,7 +295,7 @@
   }
 
   .side-badge--muted { display: flex; }
-  .side-badge--alert { color: #fff; background: var(--danger); box-shadow: 0 0 14px -2px rgba(239, 68, 68, 0.6); }
+  .side-badge--alert { color: #fff; background: var(--danger); }
   .side-badge--live { color: #4ade80; background: rgba(34, 197, 94, 0.15); }
 
   .sb-scroll { padding: 4px 12px 8px; gap: 10px; overflow-y: auto; overflow-x: hidden; }
@@ -308,7 +317,7 @@
     background: var(--surface);
   }
 
-  .sb-add:hover { color: #fff; background: var(--accent); }
+  .sb-add:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
 
   .sidebar-games { align-items: stretch; gap: 2px; }
 
@@ -331,7 +340,7 @@
   .sb-game-sub { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; color: var(--text-3); }
   .sb-game-sub .pulse-dot { width: 6px; height: 6px; }
 
-  .sb-unread { position: static; box-shadow: none; }
+  .sb-unread { position: static; box-shadow: none; color: var(--text-2); background: rgba(255, 255, 255, 0.08); }
 
   .sb-empty {
     width: auto;
@@ -348,19 +357,10 @@
 
   .sb-friends { display: flex; }
 
-  .sb-friend {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 6px 10px;
-    border-radius: 12px;
-    transition: background 0.2s;
-  }
-
-  .sb-friend:hover { background: var(--surface); }
-  .sb-friend-text { display: flex; flex-direction: column; min-width: 0; }
-  .sb-friend-name { font-size: 0.84rem; font-weight: 600; }
-  .sb-friend-sub { font-size: 0.72rem; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Friends online: one row of avatars (names on hover) */
+  .sb-friend-stack { display: flex; flex-wrap: wrap; gap: 5px; padding: 4px 8px 0; }
+  .sb-friend { border-radius: 50%; transition: transform 0.15s; }
+  .sb-friend:hover { transform: translateY(-2px); }
 
   .sidebar-me {
     align-self: stretch;
@@ -368,12 +368,12 @@
     gap: 11px;
     margin: 0 12px;
     padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: var(--surface);
+    border: none;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
   }
 
-  .sidebar-me:hover, .sidebar-me.is-active { border-color: rgba(139, 92, 246, 0.6); background: rgba(139, 92, 246, 0.1); }
+  .sidebar-me:hover, .sidebar-me.is-active { background: rgba(255, 255, 255, 0.08); }
   .sb-me-text { display: flex; flex-direction: column; min-width: 0; }
   .sb-me-name { font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sb-me-sub { font-size: 0.74rem; color: var(--text-3); }
@@ -399,4 +399,6 @@
   .side-label { display: block; position: relative; font-size: 0; }
   .side-label::after { content: attr(data-short); font-size: 10px; font-weight: 600; }
   .side-badge { top: 6px; right: 14px; }
+  /* Bottom bar: the highlight is enough, no side marker */
+  .side-pill::before { display: none; }
 }

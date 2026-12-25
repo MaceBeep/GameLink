@@ -85,7 +85,9 @@ test('game library adds a game to your profile', () => {
 
 test('nintendo is a supported platform', () => {
   go('/games');
-  fireEvent.click(screen.getAllByRole('button', { name: /Nintendo/i })[0]);
+  // Platforms live in a dropdown menu now.
+  fireEvent.click(screen.getByRole('button', { name: /^Platform/ }));
+  fireEvent.click(screen.getByRole('option', { name: /Nintendo/ }));
   expect(screen.getByText('Mario Kart 8 Deluxe')).toBeInTheDocument();
   // Exit animations never finish in jsdom, so check the result count instead of removed cards.
   const onSwitch = GAMES.filter(g => g.platforms.includes('switch')).length;
@@ -161,7 +163,7 @@ test('new releases are tagged on their cards', () => {
   go('/games?era=new');
   const page = within(screen.getByRole('main'));
   expect(page.getByText('ARC Raiders')).toBeInTheDocument();
-  expect(page.getAllByText('NEW').length).toBeGreaterThan(0);
+  expect(page.getAllByText(/^new$/i).length).toBeGreaterThan(0);
 });
 
 test('search finds games outside the catalog and adds them', async () => {
@@ -192,4 +194,18 @@ test('encyclopedia games get a full game page', async () => {
   // Shown in the stats row and the About box.
   expect(screen.getAllByText('1999').length).toBeGreaterThan(0);
   expect(screen.getByText('Platforms')).toBeInTheDocument();
+});
+
+test('profile shows this week\'s play time', () => {
+  go('/profile');
+  expect(screen.getByRole('img', { name: /Hours played this week/i })).toBeInTheDocument();
+  expect(screen.getByText(/h played/i)).toBeInTheDocument();
+});
+
+test('players filter by platform from the menu', () => {
+  go('/players');
+  fireEvent.click(screen.getByRole('button', { name: /^Platform/ }));
+  fireEvent.click(screen.getByRole('option', { name: /Mobile/ }));
+  expect(screen.getByRole('button', { name: 'Platform: Mobile' })).toBeInTheDocument();
+  expect(within(screen.getByRole('main')).getByText('MythicPush')).toBeInTheDocument();
 });

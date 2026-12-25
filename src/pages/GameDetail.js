@@ -83,7 +83,7 @@ function GameDetail() {
   return (
     <PageMotion>
       <section className="gd-hero" style={{ '--from': game.from, '--to': game.to }}>
-        <GameArt game={game} variant="hero" poster className="gd-hero-art" />
+        <GameArt game={game} variant="hero" poster ambient className="gd-hero-art" />
         <div className="gd-hero-shade" />
         <Link to="/games" className="gd-back"><FaArrowLeft /> Library</Link>
 

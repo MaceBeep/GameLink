@@ -8,11 +8,11 @@
   --surface: rgba(255, 255, 255, 0.04);
   --surface-2: rgba(255, 255, 255, 0.07);
   --surface-3: rgba(255, 255, 255, 0.11);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-1: #f5f5fc;
-  --text-2: #a9a9c4;
-  --text-3: #6d6d8a;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --text-1: #f4f4f8;
+  --text-2: #a3a3b8;
+  --text-3: #6c6c82;
   --accent: #8b5cf6;
   --accent-strong: #7c3aed;
   --accent-2: #22d3ee;
@@ -54,8 +54,8 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(39% 39% at 99% 3%, rgba(236, 72, 153, 0.16), transparent 70%),
-    radial-gradient(52% 47% at 66% 121%, rgba(34, 211, 238, 0.12), transparent 70%);
+    radial-gradient(39% 39% at 99% 3%, rgba(236, 72, 153, 0.07), transparent 70%),
+    radial-gradient(52% 47% at 66% 121%, rgba(34, 211, 238, 0.05), transparent 70%);
 }
 
 .ambient-layer {
@@ -64,8 +64,8 @@ body {
   opacity: 0;
   transition: opacity 1.2s ease;
   background:
-    radial-gradient(50% 44% at 9% -5%, color-mix(in srgb, var(--c) 42%, transparent), transparent 70%),
-    radial-gradient(34% 34% at 37% 57%, color-mix(in srgb, var(--c) 10%, transparent), transparent 70%);
+    radial-gradient(50% 44% at 9% -5%, color-mix(in srgb, var(--c) 24%, transparent), transparent 70%),
+    radial-gradient(34% 34% at 37% 57%, color-mix(in srgb, var(--c) 5%, transparent), transparent 70%);
 }
 
 .ambient-layer.is-front { opacity: 1; }
@@ -75,7 +75,7 @@ body {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.05;
+  opacity: 0.03;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -124,20 +124,13 @@ img { max-width: 100%; }
 /* Dark panel with a light-catching gradient edge. No backdrop blur: everything behind the
    panels is already a soft gradient, and a live blur would be recomputed on every scroll frame. */
 .glass {
-  background:
-    linear-gradient(180deg, rgba(24, 24, 40, 0.8), rgba(14, 14, 25, 0.8)) padding-box,
-    linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04) 32%, rgba(255, 255, 255, 0.02) 64%, rgba(139, 92, 246, 0.3)) border-box;
-  border: 1px solid transparent;
+  background: rgba(20, 20, 30, 0.72);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px -34px rgba(0, 0, 0, 0.85);
 }
 
 /* For panels that float over scrolling content (sticky bars) */
-.glass--solid {
-  background:
-    linear-gradient(180deg, rgba(22, 22, 37, 0.97), rgba(14, 14, 25, 0.97)) padding-box,
-    linear-gradient(155deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04) 32%, rgba(255, 255, 255, 0.02) 64%, rgba(139, 92, 246, 0.3)) border-box;
-}
+.glass--solid { background: rgba(15, 15, 23, 0.97); }
 
 .eyebrow {
   display: inline-flex;
@@ -161,32 +154,25 @@ img { max-width: 100%; }
 .section-title {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .section-title > svg:first-child {
-  width: 34px;
-  height: 34px;
-  padding: 8px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
-  border-radius: 11px;
-  color: #c4b5fd;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(236, 72, 153, 0.16));
-  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.45), 0 8px 20px -10px var(--accent-glow);
+  color: var(--text-3);
 }
 
 .section-title .section-count {
   font-family: 'Inter', sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
-  color: var(--text-2);
-  background: var(--surface-2);
+  color: var(--text-3);
 }
 
 .page-title {
@@ -200,6 +186,7 @@ img { max-width: 100%; }
   gap: 12px;
 }
 
+.page-title > svg { flex-shrink: 0; font-size: 0.72em; color: #a78bfa; }
 .page-sub { color: var(--text-2); margin-top: 6px; }
 
 .gradient-text {
@@ -228,36 +215,19 @@ img { max-width: 100%; }
 .btn:active { transform: scale(0.97); }
 
 .btn--primary {
-  background: var(--grad);
+  background: var(--accent);
   color: #fff;
-  box-shadow: 0 10px 28px -10px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-/* Light sweep on hover */
-.btn--primary::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
-  transform: translateX(-120%);
-  transition: transform 0.6s ease;
-}
+.btn--primary:hover { background: #9b72fa; }
 
-.btn--primary:hover { box-shadow: 0 14px 36px -8px rgba(236, 72, 153, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25); transform: translateY(-1px); }
-.btn--primary:hover::after { transform: translateX(120%); }
-
-.btn--ghost {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-strong);
-}
-
-.btn--ghost:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.28); }
+.btn--ghost { background: rgba(255, 255, 255, 0.07); }
+.btn--ghost:hover { background: rgba(255, 255, 255, 0.12); }
 
 .btn--success {
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(34, 197, 94, 0.14);
   color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.45);
 }
 
 .btn--lg { padding: 14px 26px; font-size: 1rem; border-radius: 14px; }
@@ -269,23 +239,22 @@ img { max-width: 100%; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--text-2);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: all 0.18s;
+  background: rgba(255, 255, 255, 0.05);
+  transition: color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.chip:hover { color: var(--text-1); border-color: var(--border-strong); background: var(--surface-2); }
+.chip:hover { color: var(--text-1); background: rgba(255, 255, 255, 0.09); }
 
-.chip--active {
+.chip--active,
+.chip--active:hover {
   color: #fff;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(236, 72, 153, 0.16));
-  border-color: rgba(139, 92, 246, 0.75);
-  box-shadow: 0 0 18px -4px var(--accent-glow);
+  background: rgba(139, 92, 246, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(139, 92, 246, 0.55);
 }
 
 .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -308,7 +277,6 @@ img { max-width: 100%; }
   height: 8px;
   border-radius: 50%;
   background: var(--online);
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
   display: inline-block;
   flex-shrink: 0;
 }
@@ -336,7 +304,7 @@ img { max-width: 100%; }
 }
 
 .input:hover { border-color: var(--border-strong); }
-.input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22); }
+.input:focus { border-color: rgba(139, 92, 246, 0.7); background: rgba(255, 255, 255, 0.06); }
 
 kbd, .kbd {
   font-family: inherit;
@@ -369,7 +337,7 @@ kbd, .kbd {
   border-radius: 14px;
   background: rgba(20, 20, 34, 0.97);
   border: 1px solid var(--border-strong);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(139, 92, 246, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
   font-size: 0.9rem;
   font-weight: 500;
 }
@@ -381,7 +349,7 @@ kbd, .kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--grad);
+  background: var(--accent);
   color: #fff;
 }
 
@@ -395,7 +363,7 @@ kbd, .kbd {
   color: var(--text-2);
 }
 
-.empty-state > svg { font-size: 34px; color: var(--accent); }
+.empty-state > svg { font-size: 30px; color: var(--text-3); }
 .empty-state h3 { font-family: var(--font-display); font-size: 1.35rem; color: var(--text-1); }
 
 @media (max-width: 768px) {
@@ -413,3 +381,8 @@ kbd, .kbd {
     scroll-behavior: auto !important;
   }
 }
+
+/* Panels: a glass box with a title row */
+.panel { padding: 20px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.panel-head .section-title { font-size: 1.15rem; }

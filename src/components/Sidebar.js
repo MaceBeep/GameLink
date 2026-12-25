@@ -6,24 +6,26 @@ import { GiAnvilImpact, GiGamepad } from 'react-icons/gi';
 import Avatar from './Avatar';
 import GameArt from './GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLAYERS, STATUSES, findGame, getGame } from '../data/catalog';
-import { INITIAL_POSTS, ROOM_UNREAD, totalUnread } from '../data/community';
+import { PLAYERS, STATUSES, findGame, getGame } from '../data/catalog';
+import { ROOM_UNREAD, totalUnread } from '../data/community';
 import './Sidebar.css';
 
 const NAV = [
   { to: '/', label: 'Home', short: 'Home', icon: FaHome },
-  { to: '/games', label: 'Game Library', short: 'Games', icon: GiGamepad, badge: GAMES.length },
+  { to: '/games', label: 'Game Library', short: 'Games', icon: GiGamepad },
   { to: '/rooms', label: 'Game Rooms', short: 'Rooms', icon: FaComments, badge: totalUnread, tone: 'alert' },
-  { to: '/lfg', label: 'LFG Board', short: 'LFG', icon: FaBullhorn, badge: INITIAL_POSTS.length, tone: 'live' },
+  { to: '/lfg', label: 'LFG Board', short: 'LFG', icon: FaBullhorn },
   { to: '/players', label: 'Players', short: 'Players', icon: FaUsers },
 ];
 
-const FRIENDS = PLAYERS.filter(p => p.status === 'online' || p.status === 'ingame').slice(0, 5);
+const FRIENDS = PLAYERS.filter(p => p.status === 'online' || p.status === 'ingame').slice(0, 6);
 
 function Sidebar() {
   const { user, collapsed, setCollapsed } = useApp();
   const { pathname } = useLocation();
   const statusLabel = STATUSES.find(s => s.id === user.status)?.label;
+  // Rooms has its own list of games, so the sidebar steps back to the icon rail there.
+  const roomsRail = pathname.startsWith('/rooms');
 
   return (
     <aside className="sidebar" aria-label="Main navigation">
@@ -33,18 +35,19 @@ function Sidebar() {
             <GiAnvilImpact />
           </Link>
           <span className="sb-wordmark">Forge<span>Link</span></span>
-          <button
-            className="sb-collapse"
-            onClick={() => setCollapsed(c => !c)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <FaAngleDoubleRight /> : <FaAngleDoubleLeft />}
-          </button>
+          {!roomsRail && (
+            <button
+              className="sb-collapse"
+              onClick={() => setCollapsed(c => !c)}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {collapsed ? <FaAngleDoubleRight /> : <FaAngleDoubleLeft />}
+            </button>
+          )}
         </div>
 
         <nav className="sidebar-nav">
-          <span className="sb-heading">Menu</span>
           {NAV.map(({ to, label, short, icon: Icon, badge, tone }) => {
             const active = to === '/' ? pathname === '/' : pathname.startsWith(to);
             return (
@@ -90,15 +93,19 @@ function Sidebar() {
 
           <section className="sb-section sb-friends">
             <span className="sb-heading">Friends online <b>{FRIENDS.length}</b></span>
-            {FRIENDS.map(f => (
-              <Link key={f.id} to={`/players?q=${encodeURIComponent(f.name)}`} className="sb-friend">
-                <Avatar name={f.name} colors={f.colors} size={32} status={f.status} />
-                <span className="sb-friend-text">
-                  <span className="sb-friend-name">{f.name}</span>
-                  <span className="sb-friend-sub">{f.status === 'ingame' ? `Playing ${getGame(f.games[0]).name}` : 'Online'}</span>
-                </span>
-              </Link>
-            ))}
+            <div className="sb-friend-stack">
+              {FRIENDS.map(f => (
+                <Link
+                  key={f.id}
+                  to={`/players?q=${encodeURIComponent(f.name)}`}
+                  className="sb-friend"
+                  title={`${f.name} · ${f.status === 'ingame' ? `Playing ${getGame(f.games[0]).name}` : 'Online'}`}
+                  aria-label={`${f.name}, ${f.status === 'ingame' ? `playing ${getGame(f.games[0]).name}` : 'online'}`}
+                >
+                  <Avatar name={f.name} colors={f.colors} size={30} status={f.status} />
+                </Link>
+              ))}
+            </div>
           </section>
         </div>
 

@@ -14,20 +14,22 @@
 
 .members { border-right: none; border-left: 1px solid var(--border); padding: 18px 12px; overflow-y: auto; }
 
+.rooms-find { display: flex; gap: 8px; margin: 16px 16px 12px; }
+
 .rooms-search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 16px;
   padding: 0 12px;
   height: 40px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
   color: var(--text-3);
 }
 
-.rooms-search input { flex: 1; background: none; border: none; color: var(--text-1); font-size: 0.88rem; }
+.rooms-search input { flex: 1; min-width: 0; background: none; border: none; color: var(--text-1); font-size: 0.88rem; }
 
 .rooms-scroll { flex: 1; overflow-y: auto; padding: 0 10px 16px; display: flex; flex-direction: column; gap: 4px; }
 
@@ -128,13 +130,11 @@
   margin: 4px 12px 18px;
   padding: 18px;
   border-radius: 18px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--from) 22%, transparent), transparent 60%),
-    var(--surface);
-  border: 1px solid color-mix(in srgb, var(--from) 28%, var(--border));
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
 }
 
-.room-intro-cover { width: 84px; aspect-ratio: 2 / 3; border-radius: 12px; box-shadow: 0 14px 30px -14px var(--from); }
+.room-intro-cover { width: 84px; aspect-ratio: 2 / 3; border-radius: 12px; box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.9); }
 .room-intro-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .room-intro-body h4 { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.05; }
 .room-intro-body p { font-size: 0.88rem; line-height: 1.55; color: var(--text-2); max-width: 620px; }
@@ -192,8 +192,8 @@
   font-size: 0.7rem;
   padding: 0 6px;
   border-radius: 6px;
-  background: rgba(251, 191, 36, 0.15);
-  color: var(--gold);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-3);
 }
 
 .msg-time { font-size: 0.72rem; color: var(--text-3); }
@@ -354,12 +354,7 @@
 .members h4 { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-2); margin: 0 8px 14px; }
 .members h4 b { margin-left: auto; font-family: var(--font-display); font-size: 0.95rem; color: var(--text-1); }
 .member-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
-.member-group-label { padding: 0 8px 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.member-group-label.st-online { color: #4ade80; }
-.member-group-label.st-ingame { color: var(--accent-2); }
-.member-group-label.st-away { color: var(--warning); }
-.member-group-label.st-dnd { color: #f87171; }
-.member-group-label.st-offline { color: var(--text-3); }
+.member-group-label { padding: 0 8px 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
 .member { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; transition: background 0.2s; }
 .member:hover { background: var(--surface); }
 .member-level {
@@ -369,8 +364,8 @@
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--gold);
-  background: rgba(251, 191, 36, 0.12);
+  color: var(--text-3);
+  background: rgba(255, 255, 255, 0.06);
 }
 .member.is-off { opacity: 0.45; }
 .member-body { display: flex; flex-direction: column; min-width: 0; }
@@ -398,10 +393,6 @@
 }
 
 /* Genre filter in the room list (compact chips) */
-.rooms-genres { padding: 0 10px; }
-.rooms-genres .genre-chip { padding: 4px 9px 4px 4px; font-size: 0.75rem; gap: 6px; }
-.rooms-genres .genre-chip-icon { width: 22px; height: 22px; font-size: 0.8rem; }
-.rooms-genres .genre-chip-count { display: none; }
 .rooms-none { padding: 12px 16px; margin: 0; color: var(--text-3); font-size: 0.85rem; }
 
 /* Narrow chat column: header buttons collapse to icons */

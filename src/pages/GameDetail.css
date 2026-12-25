@@ -42,6 +42,11 @@
 
 .gd-back:hover { background: rgba(255, 255, 255, 0.14); }
 
+/* On wider screens the top bar already shows "Game Library > Game", so skip the extra button */
+@media (min-width: 769px) {
+  .gd-back { display: none; }
+}
+
 .gd-hero-body {
   display: flex;
   align-items: flex-end;

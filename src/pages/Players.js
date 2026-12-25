@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FaSearch, FaUserPlus, FaUserCheck, FaComments, FaTrophy, FaTimes, FaUsers } from 'react-icons/fa';
+import { FaSearch, FaUserPlus, FaUserCheck, FaComments, FaTrophy, FaTimes, FaUsers, FaLayerGroup, FaSort, FaTheaterMasks } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
+import Dropdown from '../components/Dropdown';
 import { useApp } from '../context/AppContext';
 import { PLATFORMS, PLAY_STYLES, PLAYERS, getGame, getPlatform } from '../data/catalog';
 import './Players.css';
@@ -15,8 +16,10 @@ const SORTS = [
   { id: 'online', label: 'Online first' },
 ];
 
+const PLATFORM_OPTIONS = [{ id: 'all', label: 'All platforms' }, ...PLATFORMS.map(pl => ({ id: pl.id, label: pl.label, icon: pl.icon }))];
+const STYLE_OPTIONS = [{ id: 'all', label: 'Any style' }, ...PLAY_STYLES.map(st => ({ id: st.id, label: st.id, icon: st.icon }))];
+
 const STATUS_RANK = { online: 0, ingame: 1, away: 2, dnd: 3, offline: 4 };
-const STATUS_LABEL = { online: 'Online', ingame: 'In game', away: 'Away', dnd: 'Busy', offline: 'Offline' };
 
 function MatchRing({ value, color }) {
   const r = 22;
@@ -74,36 +77,18 @@ function Players() {
 
   return (
     <PageMotion>
-      <h1 className="page-title"><FaUsers className="gradient-icon-cool" /> Find Players</h1>
+      <h1 className="page-title"><FaUsers /> Find Players</h1>
       <p className="page-sub">Gamers ranked by how well they match your games, platforms and play style.</p>
 
-      <div className="players-controls glass">
+      <div className="players-controls">
         <div className="players-search">
           <FaSearch />
-          <input placeholder="Search by name or game..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input placeholder="Search by name or game..." value={search} onChange={e => setSearch(e.target.value)} aria-label="Search players" />
           {search && <button onClick={() => setSearch('')} aria-label="Clear"><FaTimes /></button>}
         </div>
-        <div className="players-filter-row">
-          <div className="chip-row">
-            <button className={`chip ${platform === 'all' ? 'chip--active' : ''}`} onClick={() => setPlatform('all')}>All</button>
-            {PLATFORMS.map(({ id, label, icon: Icon }) => (
-              <button key={id} className={`chip ${platform === id ? 'chip--active' : ''}`} onClick={() => setPlatform(id)}>
-                <Icon /> {label}
-              </button>
-            ))}
-          </div>
-          <select className="sort-select" value={sort} onChange={e => setSort(e.target.value)}>
-            {SORTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </div>
-        <div className="chip-row">
-          <button className={`chip ${style === 'all' ? 'chip--active' : ''}`} onClick={() => setStyle('all')}>Any style</button>
-          {PLAY_STYLES.map(({ id, icon: Icon }) => (
-            <button key={id} className={`chip ${style === id ? 'chip--active' : ''}`} onClick={() => setStyle(id)}>
-              <Icon /> {id}
-            </button>
-          ))}
-        </div>
+        <Dropdown label="Platform" icon={FaLayerGroup} value={platform} options={PLATFORM_OPTIONS} onChange={setPlatform} />
+        <Dropdown label="Play style" icon={FaTheaterMasks} value={style} options={STYLE_OPTIONS} onChange={setStyle} />
+        <Dropdown label="Sort" icon={FaSort} value={sort} options={SORTS} onChange={setSort} align="right" className="players-sort" />
       </div>
 
       <motion.div layout className="players-grid">
@@ -127,7 +112,6 @@ function Players() {
               >
                 <div className="pcard-banner">
                   <GameArt game={main} variant="hero" className="pcard-banner-art" iconClassName="pcard-banner-icon" />
-                  <span className={`pcard-status st-${player.status}`}>{STATUS_LABEL[player.status]}</span>
                   <MatchRing value={player.match} color={player.match >= 85 ? '#22c55e' : player.match >= 75 ? '#fbbf24' : '#a9a9c2'} />
                 </div>
                 <div className="pcard-avatar">
@@ -144,9 +128,8 @@ function Players() {
                     const g = getGame(id);
                     return (
                       <Link key={id} to={`/games/${id}`} className="pcard-game" title={`Open ${g.name}`}>
-                        <GameArt game={g} variant="cover" className="game-icon" />
+                        <GameArt game={g} className="game-icon" />
                         <span className="pcard-game-name">{g.name}</span>
-                        <span className="pcard-game-genre">{g.genre}</span>
                       </Link>
                     );
                   })}

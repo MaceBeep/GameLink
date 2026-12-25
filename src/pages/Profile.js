@@ -24,11 +24,19 @@ import './Profile.css';
 const PICK_PAGE = 60;
 
 const PROFILE_STATS = [
-  { label: 'Matches', value: '1,284', icon: FaGamepad, tint: '#8b5cf6' },
-  { label: 'Win Rate', value: '58%', icon: FaChartLine, tint: '#22c55e' },
-  { label: 'Hours Played', value: '912', icon: FaClock, tint: '#22d3ee' },
-  { label: 'Friends', value: '86', icon: FaUserFriends, tint: '#ec4899' },
+  { label: 'Matches', value: '1,284', icon: FaGamepad },
+  { label: 'Win rate', value: '58%', icon: FaChartLine },
+  { label: 'Hours', value: '912', icon: FaClock },
+  { label: 'Friends', value: '86', icon: FaUserFriends },
 ];
+
+// Hours played per day this week (sample data).
+const WEEK = [
+  { day: 'Mon', hours: 2.5 }, { day: 'Tue', hours: 4 }, { day: 'Wed', hours: 1.5 }, { day: 'Thu', hours: 5 },
+  { day: 'Fri', hours: 6.5 }, { day: 'Sat', hours: 4.5 }, { day: 'Sun', hours: 2 },
+];
+const maxHours = Math.max(...WEEK.map(d => d.hours));
+const totalHours = WEEK.reduce((sum, d) => sum + d.hours, 0);
 
 const ACHIEVEMENTS = [
   { name: 'First Blood', desc: 'Win your first squad match', icon: GiTrophyCup, color: '#fbbf24', unlocked: true },
@@ -128,7 +136,7 @@ function Profile() {
           {view.banner ? (
             <img className="banner-img" src={view.banner} alt="" />
           ) : bannerGame ? (
-            <GameArt game={bannerGame} variant="hero" className="banner-art" iconClassName="banner-art-icon" />
+            <GameArt game={bannerGame} variant="hero" ambient className="banner-art" iconClassName="banner-art-icon" />
           ) : (
             <div className="banner-pattern" />
           )}
@@ -235,17 +243,40 @@ function Profile() {
             <motion.div className="xp-bar-fill" initial={{ width: 0 }} animate={{ width: `${xpPct}%` }} transition={{ duration: 1.4, ease: 'easeOut' }} />
           </div>
           <span className="xp-hint">{(user.xpNext - user.xp).toLocaleString()} XP to Level {user.level + 1}</span>
+
+          <dl className="pstats">
+            {PROFILE_STATS.map(({ label, value, icon: Icon }) => (
+              <div key={label} className="pstat">
+                <dt><Icon /> {label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <motion.div className="pstats" variants={stagger} initial="hidden" animate="show">
-          {PROFILE_STATS.map(({ label, value, icon: Icon, tint }) => (
-            <motion.div key={label} className="pstat glass" variants={rise}>
-              <span className="pstat-icon" style={{ color: tint, background: `${tint}22` }}><Icon /></span>
-              <span className="pstat-value">{value}</span>
-              <span className="pstat-label">{label}</span>
-            </motion.div>
-          ))}
-        </motion.div>
+        <div className="glass panel week">
+          <div className="panel-head">
+            <h3 className="section-title small">This week</h3>
+            <span className="week-total"><FaClock /> {totalHours}h played</span>
+          </div>
+          <div className="week-chart" role="img" aria-label={`Hours played this week: ${WEEK.map(d => `${d.day} ${d.hours}`).join(', ')}`}>
+            {WEEK.map(({ day, hours }, i) => (
+              <div key={day} className={`week-col ${hours === maxHours ? 'is-best' : ''}`}>
+                <span className="week-track">
+                  <motion.span
+                    className="week-bar"
+                    initial={{ height: 0 }}
+                    animate={{ height: `${(hours / maxHours) * 100}%` }}
+                    transition={{ duration: 0.7, delay: 0.2 + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <span className="week-tip">{hours}h</span>
+                  </motion.span>
+                </span>
+                <small>{day}</small>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <div className="section-head">

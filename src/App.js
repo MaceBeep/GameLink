@@ -33,8 +33,11 @@ function AppRoutes() {
 
 function Shell() {
   const { collapsed } = useApp();
+  const { pathname } = useLocation();
+  // Rooms brings its own game list, so the sidebar shrinks to icons there.
+  const rail = collapsed || pathname.startsWith('/rooms');
   return (
-    <div className={`app-shell ${collapsed ? 'is-collapsed' : ''}`}>
+    <div className={`app-shell ${rail ? 'is-collapsed' : ''}`}>
       <Ambient />
       <Sidebar />
       <main className="app-main">

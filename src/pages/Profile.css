@@ -209,49 +209,87 @@
 
 .profile-top {
   display: grid;
-  grid-template-columns: 1fr 1.6fr;
+  grid-template-columns: 1.25fr 1fr;
   gap: 16px;
   margin-top: 16px;
 }
 
-.xp-card { padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.xp-card { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
 .xp-head { display: flex; justify-content: space-between; align-items: center; }
 .xp-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
-.xp-title svg { color: var(--gold); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.7)); }
+.xp-title svg { color: var(--gold); font-size: 0.9em; }
 .xp-nums { font-size: 0.82rem; color: var(--text-2); }
-.xp-bar { height: 12px; border-radius: 12px; background: var(--surface-3); overflow: hidden; }
-
-.xp-bar-fill {
-  height: 100%;
-  border-radius: 12px;
-  background: linear-gradient(90deg, var(--gold), #f97316, #ec4899);
-  box-shadow: 0 0 16px rgba(249, 115, 22, 0.6);
-}
+.xp-bar { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.xp-bar-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #f97316); }
 
 .xp-hint { font-size: 0.8rem; color: var(--text-3); }
 
-.pstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.pstat { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
-
-.pstat-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  margin-bottom: 4px;
+/* Lifetime stats: four numbers under the XP bar, split by hairlines */
+.pstats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
 }
 
-.pstat-value { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1; }
-.pstat-label { font-size: 0.78rem; color: var(--text-2); }
+.pstat { display: flex; flex-direction: column-reverse; gap: 4px; padding: 0 14px; }
+.pstat:first-child { padding-left: 0; }
+.pstat + .pstat { border-left: 1px solid var(--border); }
+.pstat dd { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1; }
+.pstat dt { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: var(--text-3); white-space: nowrap; }
+.pstat dt svg { font-size: 0.85em; }
+
+/* This week: hours per day */
+.week { display: flex; flex-direction: column; }
+.week .panel-head .section-title { margin-bottom: 0; }
+.week-total { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-2); }
+
+.week-chart {
+  height: 168px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.week-col { height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.week-col small { font-size: 0.72rem; color: var(--text-3); }
+.week-col.is-best small { color: var(--text-1); font-weight: 600; }
+.week-track { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+
+.week-bar {
+  position: relative;
+  width: 100%;
+  max-width: 30px;
+  border-radius: 7px 7px 3px 3px;
+  background: rgba(139, 92, 246, 0.42);
+  transition: background 0.2s;
+}
+
+.week-col.is-best .week-bar,
+.week-col:hover .week-bar { background: var(--accent); }
+
+.week-tip {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-2);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.week-col:hover .week-tip,
+.week-col.is-best .week-tip { opacity: 1; }
 
 .ach-progress { display: flex; align-items: center; gap: 12px; }
 .ach-count { font-size: 0.85rem; color: var(--text-2); white-space: nowrap; }
-.ach-count b { font-family: var(--font-display); font-size: 1.05rem; color: var(--gold); }
-.ach-bar { width: 140px; height: 8px; border-radius: 8px; background: var(--surface-3); overflow: hidden; }
-.ach-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--gold), #f97316); box-shadow: 0 0 12px rgba(251, 191, 36, 0.5); }
+.ach-count b { font-family: var(--font-display); font-size: 1.05rem; color: var(--text-1); }
+.ach-bar { width: 140px; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.ach-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--gold); }
 
 .achievements {
   display: grid;
@@ -285,12 +323,10 @@
   font-size: 32px;
   color: #fff;
   clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-  background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 35%, #000));
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--c) 60%, transparent));
+  background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 40%, #000));
 }
 
 .badge-name { font-size: 0.78rem; font-weight: 600; text-align: center; line-height: 1.2; }
-.badge:not(.is-locked) { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 12%, transparent), transparent 70%), var(--surface); border-color: color-mix(in srgb, var(--c) 30%, var(--border)); }
 
 .badge.is-locked .badge-hex { background: #2a2a3c; color: #50506a; filter: none; }
 .badge.is-locked .badge-name { color: var(--text-3); }
@@ -344,14 +380,12 @@
 
 .platform-tile.is-on {
   color: #fff;
-  background: rgba(139, 92, 246, 0.16);
-  border-color: rgba(139, 92, 246, 0.6);
-  box-shadow: 0 0 20px -6px var(--accent-glow);
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(139, 92, 246, 0.5);
 }
 
 @media (max-width: 1000px) {
   .profile-top, .profile-cols { grid-template-columns: 1fr; }
-  .pstats { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 1200px) {
@@ -366,6 +400,9 @@
   .platform-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   .banner-credit { display: none; }
   .ach-bar { width: 80px; }
+  .pstats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+  .pstat { padding: 0 12px; }
+  .pstat:nth-child(odd) { padding-left: 0; border-left: none; }
   /* Achievements become a list with the description visible */
   .achievements { grid-template-columns: 1fr 1fr; gap: 8px; }
   .badge { flex-direction: row; align-items: center; gap: 10px; padding: 10px; text-align: left; }
