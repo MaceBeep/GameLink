@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   FaSearch, FaHome, FaComments, FaBullhorn, FaUsers, FaUserCircle, FaPlus, FaLevelDownAlt, FaUserFriends,
+  FaGlobeAmericas,
 } from 'react-icons/fa';
 import { GiGamepad } from 'react-icons/gi';
 import GameArt from './GameArt';
 import Avatar from './Avatar';
 import { useApp } from '../context/AppContext';
-import { FEATURED, GAMES, GENRES, PLAYERS, byOnline, getGame, gamesInGenre } from '../data/catalog';
+import { ERAS, FEATURED, GAMES, GENRES, PLAYERS, byOnline, findGame, getGame, gamesInGenre, gamesInEra } from '../data/catalog';
 import './CommandPalette.css';
 
 const PAGES = [
@@ -36,7 +37,7 @@ function buildGroups(query, user) {
   if (!q) {
     return [
       { title: 'Jump to', items: PAGES.slice(0, 6).map(p => ({ ...p, kind: 'Page' })) },
-      { title: 'Your games', items: user.games.map(getGame).map(gameItem) },
+      { title: 'Your games', items: user.games.map(findGame).filter(Boolean).map(gameItem) },
       { title: 'Trending', items: FEATURED.map(f => gameItem(getGame(f.id))) },
     ].filter(g => g.items.length);
   }
@@ -53,6 +54,11 @@ function buildGroups(query, user) {
     .slice(0, 4)
     .map(gn => ({ key: `n-${gn.id}`, kind: 'Genre', title: gn.label, sub: `${gamesInGenre(gn.id).length} games`, icon: gn.icon, color: gn.color, to: `/games?genre=${gn.id}` }));
 
+  const eras = ERAS
+    .filter(e => score(`${e.label} ${e.id} ${e.range}`, q) >= 0)
+    .slice(0, 2)
+    .map(e => ({ key: `e-${e.id}`, kind: 'Era', title: e.label, sub: `${e.range} · ${gamesInEra(e.id).length} games`, icon: e.icon, color: e.color, to: `/games?era=${e.id}` }));
+
   const players = PLAYERS
     .filter(p => score(p.name, q) >= 0 || p.games.some(id => score(getGame(id).name, q) >= 0))
     .slice(0, 4)
@@ -65,10 +71,10 @@ function buildGroups(query, user) {
 
   return [
     { title: 'Games', items: games },
-    { title: 'Genres', items: genres },
+    { title: 'Genres', items: [...genres, ...eras] },
     { title: 'Players', items: players },
     { title: 'Pages', items: pages },
-    { title: 'Search', items: [{ key: 'search', kind: 'Action', title: `Search players for “${query.trim()}”`, sub: 'Show everyone who matches', icon: FaUserFriends, to: `/players?q=${encodeURIComponent(query.trim())}` }] },
+    { title: 'Search', items: [{ key: 'search-games', kind: 'Action', title: `Search every game for “${query.trim()}”`, sub: 'Catalog plus thousands more from the game encyclopedia', icon: FaGlobeAmericas, to: `/games?q=${encodeURIComponent(query.trim())}` }, { key: 'search', kind: 'Action', title: `Search players for “${query.trim()}”`, sub: 'Show everyone who matches', icon: FaUserFriends, to: `/players?q=${encodeURIComponent(query.trim())}` }] },
   ].filter(g => g.items.length);
 }
 

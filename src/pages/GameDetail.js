@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
   FaArrowLeft, FaComments, FaBullhorn, FaPlus, FaCheck, FaUsers, FaTrophy, FaUserPlus, FaUserCheck,
-  FaHashtag, FaArrowRight, FaHeadset, FaFire, FaCouch,
+  FaHashtag, FaArrowRight, FaHeadset, FaFire, FaCouch, FaCalendarAlt, FaWikipediaW,
 } from 'react-icons/fa';
 import PageMotion from '../components/PageMotion';
 import GameArt, { GameLogo } from '../components/GameArt';
@@ -11,26 +11,61 @@ import Avatar from '../components/Avatar';
 import Rail from '../components/Rail';
 import { useApp } from '../context/AppContext';
 import useTint from '../hooks/useTint';
-import { FEATURED, GAMES, PLAYERS, getGenre, getPlatform, platformList, similarGames } from '../data/catalog';
+import { FEATURED, PLAYERS, findGame, getGenre, getPlatform, isWebGameId, platformList, similarGames } from '../data/catalog';
+import { loadWebGame, wikipediaUrl } from '../data/webGames';
 import { INITIAL_POSTS, ROOM_UNREAD } from '../data/community';
 import './GameDetail.css';
 
 const describe = (game) => {
   const featured = FEATURED.find(f => f.id === game.id);
   if (featured) return featured.tagline;
-  const genres = game.genres.map(id => getGenre(id).label);
-  return `A ${genres.join(' and ').toLowerCase()} game on ${platformList(game)}. Find a squad, join the room and meet players who share your style.`;
+  if (game.web && game.web.blurb) return game.web.blurb;
+  // "an RPG and action-adventure game": keep acronyms in capitals, pick a or an by sound.
+  const genres = game.genres.map(id => getGenre(id).label).map(l => (l === l.toUpperCase() ? l : l.toLowerCase())).join(' and ');
+  const article = /^([aeiou]|RPG|MMO)/i.test(genres) ? 'An' : 'A';
+  const when = game.year ? ` from ${game.year}` : '';
+  const where = game.platforms.length ? ` on ${platformList(game)}` : '';
+  return `${article} ${genres} game${when}${where}. Find a squad, join the room and meet players who share your style.`;
 };
+
+// Catalog games are there right away; a game found through "search every game" that this
+// device doesn't remember is looked up again by its id.
+function useGame(id) {
+  const known = findGame(id);
+  const [fetched, setFetched] = useState(null);
+  const lookup = !known && isWebGameId(id);
+  useEffect(() => {
+    if (!lookup) return undefined;
+    const ctrl = new AbortController();
+    loadWebGame(id, { signal: ctrl.signal })
+      .then(game => setFetched({ id, game }))
+      .catch(err => { if (err.name !== 'AbortError') setFetched({ id, game: null }); });
+    return () => ctrl.abort();
+  }, [id, lookup]);
+  if (known) return { game: known, loading: false };
+  if (!lookup) return { game: null, loading: false };
+  if (fetched && fetched.id === id) return { game: fetched.game, loading: false };
+  return { game: null, loading: true };
+}
 
 function GameDetail() {
   const { id } = useParams();
   const { user, toggleGame, notify } = useApp();
   const navigate = useNavigate();
   const [requested, setRequested] = useState([]);
-  const game = GAMES.find(g => g.id === id);
+  const { game, loading } = useGame(id);
 
   useTint(game?.from);
 
+  if (loading) {
+    return (
+      <PageMotion>
+        <div className="gd-loading glass" role="status">
+          <span className="gd-loading-spin" /> Looking this game up…
+        </div>
+      </PageMotion>
+    );
+  }
   if (!game) return <Navigate to="/games" replace />;
 
   const has = user.games.includes(game.id);
@@ -63,11 +98,19 @@ function GameDetail() {
               ))}
             </div>
             <h1 className="gd-title"><GameLogo game={game} className="gd-logo" /></h1>
-            <p className="gd-desc">{describe(game)}</p>
+            <p className="gd-desc">
+              {describe(game)}
+              {game.web && (
+                <a className="gd-source" href={wikipediaUrl(game)} target="_blank" rel="noreferrer">
+                  <FaWikipediaW /> Read more on Wikipedia
+                </a>
+              )}
+            </p>
             <div className="gd-stats">
               <span><span className="pulse-dot is-live" /> <b>{game.online.toLocaleString()}</b> online now</span>
               <span><FaBullhorn /> <b>{squads.length}</b> open {squads.length === 1 ? 'squad' : 'squads'}</span>
               <span><FaUsers /> <b>{players.length}</b> players you can meet</span>
+              {game.year > 0 && <span><FaCalendarAlt /> Released <b>{game.year}</b></span>}
               <span className="gd-plats">
                 {game.platforms.map(pid => {
                   const pl = getPlatform(pid);
@@ -168,13 +211,18 @@ function GameDetail() {
             <dl className="gd-facts">
               <dt>Genres</dt>
               <dd>{genres.map(gn => gn.label).join(', ')}</dd>
-              <dt>Platforms</dt>
-              <dd className="gd-fact-plats">
-                {game.platforms.map(pid => {
-                  const pl = getPlatform(pid);
-                  return <span key={pid}><pl.icon /> {pl.label}</span>;
-                })}
-              </dd>
+              {game.year > 0 && <><dt>Released</dt><dd>{game.year}</dd></>}
+              {game.platforms.length > 0 && (
+                <>
+                  <dt>Platforms</dt>
+                  <dd className="gd-fact-plats">
+                    {game.platforms.map(pid => {
+                      const pl = getPlatform(pid);
+                      return <span key={pid}><pl.icon /> {pl.label}</span>;
+                    })}
+                  </dd>
+                </>
+              )}
               <dt>Community</dt>
               <dd>{game.online.toLocaleString()} online now</dd>
             </dl>

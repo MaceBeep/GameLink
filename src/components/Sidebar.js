@@ -6,7 +6,7 @@ import { GiAnvilImpact, GiGamepad } from 'react-icons/gi';
 import Avatar from './Avatar';
 import GameArt from './GameArt';
 import { useApp } from '../context/AppContext';
-import { GAMES, PLAYERS, STATUSES, getGame } from '../data/catalog';
+import { GAMES, PLAYERS, STATUSES, findGame, getGame } from '../data/catalog';
 import { INITIAL_POSTS, ROOM_UNREAD, totalUnread } from '../data/community';
 import './Sidebar.css';
 
@@ -67,7 +67,8 @@ function Sidebar() {
             </div>
             <div className="sidebar-games">
               {user.games.map(id => {
-                const game = getGame(id);
+                const game = findGame(id);
+                if (!game) return null;
                 const unread = ROOM_UNREAD[id] || 0;
                 return (
                   <Link key={id} to={`/rooms?game=${id}`} className="side-game-link">

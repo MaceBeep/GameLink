@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { FaSearch, FaBell, FaBolt, FaUserPlus, FaBullhorn, FaTrophy, FaPlus, FaChevronRight } from 'react-icons/fa';
 import Avatar from './Avatar';
 import { useApp } from '../context/AppContext';
-import { GAMES } from '../data/catalog';
+import { findGame } from '../data/catalog';
 import './Topbar.css';
 
 const TITLES = {
@@ -37,7 +37,7 @@ function Topbar() {
 
   // Breadcrumb for game pages: Game Library > Game name
   const gameMatch = pathname.match(/^\/games\/([^/]+)$/);
-  const crumbGame = gameMatch && GAMES.find(g => g.id === gameMatch[1]);
+  const crumbGame = gameMatch && findGame(gameMatch[1]);
 
   useEffect(() => {
     if (!open) return undefined;

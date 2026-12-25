@@ -10,7 +10,7 @@ import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLAYERS, getGame, getGenre, getPlatform, gamesInGenre } from '../data/catalog';
+import { GAMES, PLAYERS, findGame, getGame, getGenre, getPlatform, gamesInGenre, isWebGameId } from '../data/catalog';
 import { ROOM_UNREAD } from '../data/community';
 import './GameRooms.css';
 
@@ -57,6 +57,9 @@ const seed = (gameId) => {
   }));
 };
 
+// The room list shows this many rooms at a time.
+const ROOM_PAGE = 50;
+
 function GameRooms() {
   const { user, toggleGame } = useApp();
   const [params, setParams] = useSearchParams();
@@ -70,6 +73,8 @@ function GameRooms() {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [roomSearch, setRoomSearch] = useState('');
   const [roomGenre, setRoomGenre] = useState('all');
+  const [roomLimit, setRoomLimit] = useState(ROOM_PAGE);
+  useEffect(() => { setRoomLimit(ROOM_PAGE); }, [roomSearch, roomGenre]);
   const [unread, setUnread] = useState(ROOM_UNREAD);
   const [mobileChat, setMobileChat] = useState(Boolean(params.get('game')));
   const endRef = useRef(null);
@@ -95,14 +100,20 @@ function GameRooms() {
     return [...players, ...others];
   }, [activeId]);
 
-  // Your games first, then the most active rooms.
-  const rooms = gamesInGenre(roomGenre)
+  // Your games first (including ones found through "search every game"), then the most active rooms.
+  const myWebGames = user.games.filter(isWebGameId).map(findGame)
+    .filter(g => g && (roomGenre === 'all' || g.genres.includes(roomGenre)));
+  const rooms = [...myWebGames, ...gamesInGenre(roomGenre)]
     .filter(g => g.name.toLowerCase().includes(roomSearch.toLowerCase()))
     .sort((a, b) =>
       Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)) || b.online - a.online);
 
   const mine = rooms.filter(g => user.games.includes(g.id));
-  const others = rooms.filter(g => !user.games.includes(g.id));
+  const allOthers = rooms.filter(g => !user.games.includes(g.id));
+  // A page of rooms at a time; the open room always stays listed.
+  const others = allOthers.slice(0, roomLimit);
+  const activeOther = allOthers.find(g => g.id === activeId);
+  if (activeOther && !others.includes(activeOther)) others.unshift(activeOther);
   const inMyGames = user.games.includes(game.id);
   const GenreIcon = getGenre(game.genres[0]).icon;
 
@@ -171,7 +182,7 @@ function GameRooms() {
         <div className="rooms-scroll">
           {[['Your games', mine, FaStar], ['All rooms', others, FaHashtag]].map(([label, list, LabelIcon]) => list.length > 0 && (
             <React.Fragment key={label}>
-              <span className="rooms-label"><LabelIcon /> {label} <b>{list.length}</b></span>
+              <span className="rooms-label"><LabelIcon /> {label} <b>{label === 'All rooms' ? allOthers.length : list.length}</b></span>
               {list.map(g => {
                 const count = unread[g.id] || 0;
                 return (
@@ -192,6 +203,11 @@ function GameRooms() {
               })}
             </React.Fragment>
           ))}
+          {allOthers.length > roomLimit && (
+            <button className="rooms-more" onClick={() => setRoomLimit(n => n + ROOM_PAGE)}>
+              Show more rooms <b>{allOthers.length - roomLimit}</b>
+            </button>
+          )}
         </div>
       </aside>
 

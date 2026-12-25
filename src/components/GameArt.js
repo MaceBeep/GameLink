@@ -4,24 +4,50 @@ import './GameArt.css';
 // Remembers images that failed so other instances skip straight to the next fallback.
 const failedImages = new Set();
 
-const SOURCES = {
-  header: (g) => [g.image],
-  cover: (g) => [g.cover, g.image],
-  hero: (g) => [g.hero, g.image],
-};
+/*
+ * Picture candidates for a variant, best first. Each one has a display mode:
+ *   fill      the image covers the box
+ *   frame     the image sits whole in the middle, over a blurred copy of itself
+ *             (box art or an app icon in a shape it doesn't match; large surfaces only)
+ *   backdrop  only the blurred copy, as atmosphere behind wide headers
+ *   logo      a transparent logo on a dark stage in the game's colors
+ */
+function candidatesFor(game, variant, large) {
+  const out = [];
+  const add = (src, mode = 'fill', kind = null) => {
+    if (src && !out.some(c => c.src === src)) out.push({ src, mode, kind });
+  };
+  if (variant === 'cover') add(game.cover);
+  if (variant === 'hero') add(game.hero);
+  if (variant !== 'cover') add(game.shot);
+  add(game.image);
+  const p = game.poster;
+  if (p) {
+    let mode = 'frame';
+    if (variant === 'hero') mode = 'backdrop';
+    else if (p.kind === 'logo') mode = 'logo';
+    else if (!large) mode = 'fill';
+    else if (variant === 'cover' && p.kind === 'box' && p.ratio > 0.5 && p.ratio < 0.9) mode = 'fill';
+    add(p.src, mode, p.kind);
+  }
+  return out;
+}
 
 /**
  * Game artwork with graceful fallbacks.
  * variant: 'header' (460x215 capsule), 'cover' (portrait box art) or 'hero' (wide key art).
- * poster:  when no image is available, draw a styled poster with the game's name
- *          instead of just the genre icon (use it on larger surfaces).
+ * poster:  marks a larger surface: pictures that don't match the box's shape are framed
+ *          instead of cropped, and a game with no picture gets a styled poster with its
+ *          name instead of just the genre icon.
  */
 function GameArt({ game, variant = 'header', poster = false, className = '', iconClassName = '', style, children, ...rest }) {
-  const candidates = [...new Set((SOURCES[variant] || SOURCES.header)(game).filter(Boolean))];
+  const candidates = candidatesFor(game, variant, poster);
   const [, setFailCount] = useState(0);
   const [loadedSrc, setLoadedSrc] = useState(null);
 
-  const src = candidates.find(c => !failedImages.has(c));
+  const pick = candidates.find(c => !failedImages.has(c.src));
+  const src = pick && pick.src;
+  const mode = pick ? pick.mode : null;
   const loaded = loadedSrc === src;
   const Icon = game.icon;
 
@@ -39,10 +65,58 @@ function GameArt({ game, variant = 'header', poster = false, className = '', ico
     'game-art',
     `game-art--${variant}`,
     src ? 'has-image' : 'no-image',
+    mode && mode !== 'fill' ? `is-${mode}` : '',
+    mode === 'frame' && pick.kind === 'icon' ? 'is-icon' : '',
     src && !loaded ? 'is-loading' : '',
     !src && poster ? 'has-poster' : '',
     className,
   ].filter(Boolean).join(' ');
+
+  const main = (extra) => (
+    <img
+      key={src}
+      ref={imgRef}
+      src={src}
+      alt={game.name}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      className={[extra, loaded ? 'is-loaded' : ''].filter(Boolean).join(' ')}
+      onLoad={() => setLoadedSrc(src)}
+      onError={onError}
+    />
+  );
+
+  let content;
+  if (!src) {
+    content = poster ? (
+      <span className="game-art-poster" aria-hidden="true">
+        <Icon className="poster-icon" />
+        <span className="poster-title">{game.name}</span>
+        <span className="poster-genre">{game.genre}</span>
+      </span>
+    ) : (
+      <Icon className={`game-art-icon ${iconClassName}`} />
+    );
+  } else if (mode === 'frame') {
+    content = (
+      <>
+        <img className="art-backdrop" src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" />
+        {main('art-framed')}
+      </>
+    );
+  } else if (mode === 'backdrop') {
+    content = main('art-backdrop art-backdrop--solo');
+  } else if (mode === 'logo') {
+    content = (
+      <>
+        <span className="art-logo-bg" aria-hidden="true" />
+        {main('art-logo')}
+      </>
+    );
+  } else {
+    content = main();
+  }
 
   return (
     <div
@@ -50,28 +124,7 @@ function GameArt({ game, variant = 'header', poster = false, className = '', ico
       style={{ '--from': game.from, '--to': game.to, background: `linear-gradient(135deg, ${game.from}, ${game.to})`, ...style }}
       {...rest}
     >
-      {src ? (
-        <img
-          key={src}
-          ref={imgRef}
-          src={src}
-          alt={game.name}
-          loading="lazy"
-          decoding="async"
-          draggable="false"
-          className={loaded ? 'is-loaded' : ''}
-          onLoad={() => setLoadedSrc(src)}
-          onError={onError}
-        />
-      ) : poster ? (
-        <span className="game-art-poster" aria-hidden="true">
-          <Icon className="poster-icon" />
-          <span className="poster-title">{game.name}</span>
-          <span className="poster-genre">{game.genre}</span>
-        </span>
-      ) : (
-        <Icon className={`game-art-icon ${iconClassName}`} />
-      )}
+      {content}
       {children}
     </div>
   );

@@ -484,3 +484,7 @@
 .pick-card.is-on .pick-card-check { background: var(--from); border-color: #fff; }
 .pick-card-name { font-size: 0.8rem; font-weight: 600; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pick-card.is-on .pick-card-name { color: var(--text-1); }
+.game-picker-empty a { color: var(--accent-2); font-weight: 600; }
+.game-picker-empty a:hover { text-decoration: underline; }
+.game-picker-more { grid-column: 1 / -1; justify-self: center; gap: 8px; }
+.game-picker-more small { color: var(--text-3); font-weight: 600; }

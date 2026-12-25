@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   FaEdit, FaSave, FaTimes, FaGamepad, FaChartLine, FaClock, FaUserFriends,
@@ -16,9 +16,12 @@ import GameArt from '../components/GameArt';
 import GameCard from '../components/GameCard';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, getGame, gamesInGenre } from '../data/catalog';
+import { GAMES, PLATFORMS, PLAY_STYLES, STATUSES, findGame, gamesInGenre, isWebGameId } from '../data/catalog';
 import { cropImage } from '../utils/image';
 import './Profile.css';
+
+// The game picker shows this many cards at a time.
+const PICK_PAGE = 60;
 
 const PROFILE_STATS = [
   { label: 'Matches', value: '1,284', icon: FaGamepad, tint: '#8b5cf6' },
@@ -60,14 +63,19 @@ function Profile() {
 
   const view = editing ? draft : user;
   // Without an uploaded banner, the profile wears the art of its games (real key art first).
-  const myGames = view.games.map(getGame);
+  const myGames = view.games.map(findGame).filter(Boolean);
   const bannerGame = myGames.find(g => g.hero) || myGames[0] || null;
   const [gameGenre, setGameGenre] = useState('all');
   const [gameQuery, setGameQuery] = useState('');
+  const [pickLimit, setPickLimit] = useState(PICK_PAGE);
+  useEffect(() => { setPickLimit(PICK_PAGE); }, [gameGenre, gameQuery]);
 
   // In edit mode: filter by genre + search, and keep saved games first (sorted on the
   // saved list, not the draft, so cards don't jump around while you click them).
-  const pickable = gamesInGenre(gameGenre)
+  // Games added through "search every game" aren't in the catalog, so they're listed first.
+  const webPicks = user.games.filter(isWebGameId).map(findGame)
+    .filter(g => g && (gameGenre === 'all' || g.genres.includes(gameGenre)));
+  const pickable = [...webPicks, ...gamesInGenre(gameGenre)]
     .filter(g => g.name.toLowerCase().includes(gameQuery.trim().toLowerCase()))
     .sort((a, b) => Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)));
 
@@ -326,8 +334,13 @@ function Profile() {
       )}
       {editing ? (
         <section className="game-picker" aria-label="Pick your games">
-          {pickable.length === 0 && <p className="game-picker-empty">No games match “{gameQuery}”.</p>}
-          {pickable.map(g => {
+          {pickable.length === 0 && (
+            <p className="game-picker-empty">
+              No games in the library match “{gameQuery}”.{' '}
+              <Link to={`/games?q=${encodeURIComponent(gameQuery.trim())}`}>Search every game for it</Link>
+            </p>
+          )}
+          {pickable.slice(0, pickLimit).map(g => {
             const on = draft.games.includes(g.id);
             return (
               <button
@@ -345,6 +358,11 @@ function Profile() {
               </button>
             );
           })}
+          {pickable.length > pickLimit && (
+            <button className="btn btn--ghost game-picker-more" onClick={() => setPickLimit(n => n + PICK_PAGE)}>
+              Show more games <small>{pickable.length - pickLimit} left</small>
+            </button>
+          )}
         </section>
       ) : (
         <section className="my-games-grid">

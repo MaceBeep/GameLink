@@ -294,3 +294,4 @@
 .lfg-stats b { font-family: var(--font-display); font-size: 1.05rem; color: var(--text-1); }
 .lfg-stats svg { color: var(--accent-2); }
 .squad-strip .game-art-poster { padding-bottom: 24px; }
+.game-pick-more { display: block; margin-top: 6px; font-size: 0.75rem; color: var(--text-3); }

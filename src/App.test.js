@@ -7,7 +7,20 @@ const go = (path) => {
   return render(<App />);
 };
 
+const realFetch = global.fetch;
 beforeEach(() => localStorage.clear());
+afterEach(() => { global.fetch = realFetch; });
+
+// A stand-in for Wikipedia's API: answers every request with these pages.
+const fakeWikipedia = (pages) => jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ query: { pages } }) }));
+const CHRONO_TRIGGER = {
+  pageid: 6614,
+  index: 1,
+  title: 'Chrono Trigger',
+  description: '1995 video game',
+  extract: 'Chrono Trigger is a 1995 role-playing video game developed and published by Square for the Super Nintendo Entertainment System. It is the first game in the Chrono series.',
+  thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/en/a/a7/Chrono_Trigger.jpg?utm_source=en.wikipedia.org', width: 370, height: 270 },
+};
 
 test('profile has picture and banner upload controls', () => {
   go('/profile');
@@ -70,9 +83,9 @@ test('game library adds a game to your profile', () => {
   expect(JSON.parse(localStorage.getItem('forgelink:user')).games).toContain('phasmophobia');
 });
 
-test('switch is a supported platform', () => {
+test('nintendo is a supported platform', () => {
   go('/games');
-  fireEvent.click(screen.getAllByRole('button', { name: /Switch/i })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: /Nintendo/i })[0]);
   expect(screen.getByText('Mario Kart 8 Deluxe')).toBeInTheDocument();
   // Exit animations never finish in jsdom, so check the result count instead of removed cards.
   const onSwitch = GAMES.filter(g => g.platforms.includes('switch')).length;
@@ -132,4 +145,51 @@ test('lfg links filter the board and prefill a new post', () => {
   go('/lfg?new=1&game=apex');
   expect(screen.getByText('New Squad Post')).toBeInTheDocument();
   expect(document.querySelector('.game-pick-name')).toHaveTextContent('Apex Legends');
+});
+
+test('library filters by release era via the URL', () => {
+  go('/games?era=retro');
+  const page = within(screen.getByRole('main'));
+  expect(page.getByText('Super Mario 64')).toBeInTheDocument();
+  expect(page.getByText('Pac-Man')).toBeInTheDocument();
+  expect(page.queryByText('Valorant')).not.toBeInTheDocument();
+  const retro = GAMES.filter(g => g.year > 0 && g.year < 2000).length;
+  expect(page.getByText(`${retro} games · Retro (Before 2000)`)).toBeInTheDocument();
+});
+
+test('new releases are tagged on their cards', () => {
+  go('/games?era=new');
+  const page = within(screen.getByRole('main'));
+  expect(page.getByText('ARC Raiders')).toBeInTheDocument();
+  expect(page.getAllByText('NEW').length).toBeGreaterThan(0);
+});
+
+test('search finds games outside the catalog and adds them', async () => {
+  const vagrantStory = {
+    ...CHRONO_TRIGGER,
+    pageid: 300312,
+    index: 1,
+    title: 'Vagrant Story',
+    description: '2000 video game',
+    extract: 'Vagrant Story is a 2000 action role-playing game developed and published by Square for the PlayStation.',
+  };
+  // Chrono Trigger is already in the catalog, so it must not show up twice.
+  global.fetch = fakeWikipedia([vagrantStory, { ...CHRONO_TRIGGER, index: 2 }]);
+  go('/games?q=vagrant');
+  expect(await screen.findByText('Vagrant Story', {}, { timeout: 3000 })).toBeInTheDocument();
+  expect(global.fetch.mock.calls[0][0]).toContain('hastemplate');
+  expect(screen.getByText(/Nothing in the catalog matches/i)).toBeInTheDocument();
+  expect(screen.queryByText('Chrono Trigger')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Add Vagrant Story' }));
+  expect(JSON.parse(localStorage.getItem('forgelink:user')).games).toContain('w300312');
+});
+
+test('encyclopedia games get a full game page', async () => {
+  global.fetch = fakeWikipedia([{ ...CHRONO_TRIGGER, pageid: 7840, title: 'Chrono Cross', description: '1999 video game', extract: 'Chrono Cross is a 1999 role-playing video game developed and published by Square for the PlayStation video game console.' }]);
+  go('/games/w7840');
+  expect(await screen.findByRole('link', { name: /Read more on Wikipedia/i })).toHaveAttribute('href', 'https://en.wikipedia.org/wiki/Chrono_Cross');
+  expect(screen.getAllByText(/Chrono Cross/).length).toBeGreaterThan(0);
+  // Shown in the stats row and the About box.
+  expect(screen.getAllByText('1999').length).toBeGreaterThan(0);
+  expect(screen.getByText('Platforms')).toBeInTheDocument();
 });

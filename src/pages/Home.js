@@ -13,7 +13,7 @@ import GameCard from '../components/GameCard';
 import Rail from '../components/Rail';
 import FeaturedCarousel from '../components/FeaturedCarousel';
 import { useApp } from '../context/AppContext';
-import { FEATURED, GENRES, PLAYERS, byOnline, getGame, gamesInGenre } from '../data/catalog';
+import { ERAS, FEATURED, GAMES, GENRES, PLAYERS, byOnline, findGame, getGame, gamesInGenre } from '../data/catalog';
 import { INITIAL_POSTS } from '../data/community';
 import './Home.css';
 
@@ -28,9 +28,14 @@ const WEEK = [
   { day: 'Fri', hours: 6.5 }, { day: 'Sat', hours: 4.5 }, { day: 'Sun', hours: 2 },
 ];
 
-const TRENDING = ['marvelrivals', 'valorant', 'cs2', 'fortnite', 'helldivers2', 'dbd', 'gta5', 'eldenring', 'monsterhunter', 'mlbb']
+const TRENDING = ['arcraiders', 'marvelrivals', 'valorant', 'cs2', 'fortnite', 'battlefield6', 'helldivers2', 'dbd', 'mlbb', 'eldenring']
   .map(getGame)
   .sort(byOnline);
+
+// Release-era rows: the newest games and the classics, most active first.
+const [NEW_ERA, RETRO_ERA] = [ERAS.find(e => e.id === 'new'), ERAS.find(e => e.id === 'retro')];
+const NEW_GAMES = GAMES.filter(g => NEW_ERA.test(g.year)).sort(byOnline);
+const RETRO_GAMES = GAMES.filter(g => RETRO_ERA.test(g.year)).sort(byOnline);
 
 const ACTIONS = [
   { verb: 'is looking for a squad in', icon: FaBullhorn },
@@ -133,7 +138,7 @@ function Home() {
 
   const onlineFriends = PLAYERS.filter(p => p.status !== 'offline').slice(0, 6);
   const inGame = PLAYERS.filter(p => p.status === 'ingame').length;
-  const myGames = user.games.map(getGame);
+  const myGames = user.games.map(findGame).filter(Boolean);
   const liveSquads = INITIAL_POSTS.filter(p => p.startsIn === 'Now').slice(0, 4);
   const maxHours = Math.max(...WEEK.map(d => d.hours));
   const totalHours = WEEK.reduce((s, d) => s + d.hours, 0);
@@ -186,6 +191,17 @@ function Home() {
         action={<Link to="/games" className="btn btn--ghost btn--sm">See all <FaArrowRight /></Link>}
       >
         {TRENDING.map((g, i) => <GameCard key={g.id} game={g} rank={i + 1} />)}
+      </Rail>
+
+      <Rail
+        title="New releases"
+        icon={NEW_ERA.icon}
+        className="era-rail"
+        style={{ '--era': NEW_ERA.color }}
+        lazy
+        action={<Link to="/games?era=new" className="btn btn--ghost btn--sm">All {NEW_GAMES.length} new games <FaArrowRight /></Link>}
+      >
+        {NEW_GAMES.slice(0, 16).map(g => <GameCard key={g.id} game={g} />)}
       </Rail>
 
       <section className="home-cols">
@@ -271,6 +287,17 @@ function Home() {
           </motion.button>
         ))}
       </motion.section>
+
+      <Rail
+        title="Retro classics"
+        icon={RETRO_ERA.icon}
+        className="era-rail"
+        style={{ '--era': RETRO_ERA.color }}
+        lazy
+        action={<Link to="/games?era=retro" className="btn btn--ghost btn--sm">All {RETRO_GAMES.length} retro games <FaArrowRight /></Link>}
+      >
+        {RETRO_GAMES.slice(0, 16).map(g => <GameCard key={g.id} game={g} />)}
+      </Rail>
 
       <section className="home-cols">
         <div className="glass panel">

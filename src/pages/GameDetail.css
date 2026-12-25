@@ -191,3 +191,35 @@
   .gd-hero-body { flex-direction: column; align-items: flex-start; padding: 80px 20px 24px; gap: 18px; }
   .gd-cover { width: 120px; }
 }
+
+.gd-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-2);
+  white-space: nowrap;
+}
+.gd-source:hover { color: #fff; text-decoration: underline; }
+
+.gd-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 60px auto;
+  max-width: 360px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  color: var(--text-2);
+}
+.gd-loading-spin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--accent-2);
+  animation: gd-spin 0.8s linear infinite;
+}
+@keyframes gd-spin { to { transform: rotate(360deg); } }

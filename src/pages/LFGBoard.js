@@ -10,12 +10,14 @@ import Avatar from '../components/Avatar';
 import GameArt from '../components/GameArt';
 import { useApp } from '../context/AppContext';
 import GenreBar from '../components/GenreBar';
-import { GAMES, PLATFORMS, getGame, getPlatform, gamesInGenre } from '../data/catalog';
+import { GAMES, PLATFORMS, byOnline, findGame, getGame, getPlatform, gamesInGenre } from '../data/catalog';
 import { INITIAL_POSTS } from '../data/community';
 import './LFGBoard.css';
 
 const EMPTY_FORM = { gameId: 'valorant', title: '', rank: '', size: 5, vibe: 'Competitive', platform: 'pc', mic: true };
-const knownGame = (id) => (id && GAMES.some(g => g.id === id) ? id : null);
+const knownGame = (id) => (id && findGame(id) ? id : null);
+// The post form's game picker shows this many games; searching narrows it down.
+const PICK_MAX = 36;
 
 function LFGBoard() {
   const { user, notify } = useApp();
@@ -51,7 +53,13 @@ function LFGBoard() {
   const postedGames = [...new Set(posts.map(post => post.gameId))].map(getGame);
   const filterGames = postedGames.filter(g => genre === 'all' || g.genres.includes(genre));
 
-  const pickList = gamesInGenre(pickGenre).filter(g => g.name.toLowerCase().includes(pickQuery.trim().toLowerCase()));
+  // Your games first, then the most active; the selected game always stays in view.
+  const pickMatches = gamesInGenre(pickGenre)
+    .filter(g => g.name.toLowerCase().includes(pickQuery.trim().toLowerCase()))
+    .sort((a, b) => Number(user.games.includes(b.id)) - Number(user.games.includes(a.id)) || byOnline(a, b));
+  const pickList = pickMatches.slice(0, PICK_MAX);
+  const picked = findGame(form.gameId);
+  if (picked && !pickList.includes(picked)) pickList.unshift(picked);
 
   const changeGenre = (id) => { setGenre(id); setGameFilter('all'); };
   const liveCount = posts.filter(p => p.startsIn === 'Now').length;
@@ -264,10 +272,13 @@ function LFGBoard() {
                     onClick={() => setForm({ ...form, gameId: g.id })}
                     title={g.name}
                   >
-                    <GameArt game={g} className="game-icon" />
+                    <GameArt game={g} poster className="game-icon" />
                   </button>
                 ))}
               </div>
+              {pickMatches.length > PICK_MAX && (
+                <span className="game-pick-more">Showing {PICK_MAX} of {pickMatches.length}. Search to find the rest.</span>
+              )}
               <span className="game-pick-name">{getGame(form.gameId).name}</span>
 
               <label className="field-label">What are you looking for?</label>

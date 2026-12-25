@@ -178,3 +178,26 @@
 
 /* Name posters: keep the genre pill clear of the online badge */
 .gcard-art .game-art-poster { padding-bottom: 44px; }
+
+/* Release tag: NEW for recent games, the year for older ones */
+.gcard-year {
+  position: absolute;
+  right: 9px;
+  bottom: 9px;
+  z-index: 4;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e5e7eb;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.gcard-year.is-new {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+  box-shadow: 0 0 14px -4px #ec4899;
+}
+.gcard-year.is-retro { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }

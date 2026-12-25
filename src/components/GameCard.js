@@ -13,6 +13,8 @@ function GameCard({ game, rank, actions = true }) {
   const navigate = useNavigate();
   const has = user.games.includes(game.id);
   const GenreIcon = getGenre(game.genres[0]).icon;
+  // New releases get a NEW tag; games from before 2010 show their year.
+  const yearTag = game.year >= 2025 ? 'NEW' : game.year > 0 && game.year < 2010 ? String(game.year) : null;
 
   return (
     <article className={`gcard ${rank ? 'gcard--ranked' : ''}`} style={{ '--from': game.from, '--to': game.to }}>
@@ -23,6 +25,11 @@ function GameCard({ game, rank, actions = true }) {
           <span className="gcard-shine" />
           <span className="gcard-online"><span className="pulse-dot" /> {game.online.toLocaleString()}</span>
           {has && <span className="gcard-owned" title="In your games"><FaCheck /></span>}
+          {yearTag && (
+            <span className={`gcard-year ${yearTag === 'NEW' ? 'is-new' : game.year < 2000 ? 'is-retro' : ''}`} title={`Released ${game.year}`}>
+              {yearTag}
+            </span>
+          )}
         </span>
         <span className="gcard-name">{game.name}</span>
         <span className="gcard-meta">

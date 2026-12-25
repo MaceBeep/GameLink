@@ -120,3 +120,55 @@
 .game-art--header .poster-genre { font-size: clamp(0.55rem, 2.4cqi, 0.85rem); }
 .game-art--hero .poster-icon,
 .game-art--header .poster-icon { width: 46%; right: -4%; top: -18%; }
+
+/* ---------- Framed pictures ----------
+   Box art or an app icon whose shape doesn't match the box: shown whole in the middle,
+   over a blurred, darkened copy of itself. (Static blur: drawn once, never animated.) */
+.game-art > img.art-backdrop {
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  object-fit: cover;
+  filter: blur(16px) saturate(1.3) brightness(0.55);
+}
+.game-art.is-frame:not(.is-loading) > img.art-backdrop { opacity: 1; }
+
+/* Wide headers with only box art: the blurred copy alone, as atmosphere */
+.game-art > img.art-backdrop--solo { filter: blur(22px) saturate(1.4) brightness(0.62); }
+.game-art > img.art-backdrop--solo.is-loaded { opacity: 1; }
+
+.game-art > img.art-framed {
+  z-index: 1;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 82%;
+  max-height: 80%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+.game-art.is-icon > img.art-framed { max-width: 58%; max-height: 58%; border-radius: 22%; }
+
+/* ---------- Logos ----------
+   A transparent logo on a dark stage lit with the game's accent color, so dark, red or gold
+   logos all stay readable. */
+.game-art > .art-logo-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(90% 80% at 50% 45%, color-mix(in srgb, var(--from) 30%, transparent), transparent 72%),
+    linear-gradient(160deg, var(--to), #06060c);
+}
+.game-art > img.art-logo {
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 74%;
+  max-height: 46%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.5));
+}
+.game-art--cover > img.art-logo { max-height: 36%; }

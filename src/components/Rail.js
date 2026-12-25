@@ -5,7 +5,7 @@ import './Rail.css';
 // A horizontally scrolling row with a section header and arrow buttons.
 // lazy: render the cards only once the row comes within a screen of the viewport, so long
 // pages (the library has 20+ rows) don't build hundreds of cards up front.
-function Rail({ title, icon: Icon, action, children, className = '', itemWidth, lazy = false }) {
+function Rail({ title, icon: Icon, action, children, className = '', style, itemWidth, lazy = false }) {
   const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: true });
   const [near, setNear] = useState(!lazy);
@@ -54,7 +54,7 @@ function Rail({ title, icon: Icon, action, children, className = '', itemWidth, 
   };
 
   return (
-    <section className={`rail ${className}`}>
+    <section className={`rail ${className}`} style={style}>
       <div className="section-head rail-head">
         <h3 className="section-title">{Icon && <Icon />}{title}</h3>
         <div className="rail-tools">
