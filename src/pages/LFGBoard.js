@@ -99,7 +99,7 @@ function LFGBoard() {
         </div>
         <div className="lfg-top-right">
           <div className="lfg-stats">
-            <span><span className="pulse-dot" /> <b>{liveCount}</b> live now</span>
+            <span><span className="pulse-dot is-live" /> <b>{liveCount}</b> live now</span>
             <span><FaUsers /> <b>{openSpots}</b> open spots</span>
           </div>
           <button className="btn btn--primary" onClick={() => setModal(true)}><FaPlus /> Create Post</button>

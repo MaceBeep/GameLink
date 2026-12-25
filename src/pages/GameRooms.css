@@ -118,7 +118,7 @@
 .chat-head-text > span { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.8rem; color: var(--text-2); }
 .chat-head-text i { font-style: normal; color: var(--text-3); }
 .chat-head-actions { display: flex; gap: 8px; margin-left: auto; flex-shrink: 0; }
-.chat-head-actions .btn--ghost { background: rgba(10, 10, 18, 0.55); backdrop-filter: blur(8px); }
+.chat-head-actions .btn--ghost { background: rgba(10, 10, 18, 0.66); }
 
 /* Welcome card at the top of #general */
 .room-intro {

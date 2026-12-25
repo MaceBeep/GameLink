@@ -9,7 +9,7 @@
 
 /* Default banner: the first game's key art, tinted with the profile colors */
 .banner-art { position: absolute !important; inset: 0; z-index: 0; }
-.banner-art > img { object-position: center 35%; animation: kenburns 30s ease-in-out infinite alternate; }
+.banner-art > img { object-position: center 35%; animation: kenburns 24s ease-out forwards; }
 .banner-art-icon { font-size: 110px; opacity: 0.35; transform: rotate(-10deg) translateX(30%); }
 
 .banner-shade {
@@ -73,9 +73,8 @@
   font-size: 0.82rem;
   font-weight: 600;
   color: #fff;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.66);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
   transition: background 0.2s;
 }
 
@@ -478,9 +477,8 @@
   justify-content: center;
   font-size: 11px;
   color: #fff;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.62);
   border: 2px solid rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(6px);
 }
 
 .pick-card.is-on .pick-card-check { background: var(--from); border-color: #fff; }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -70,20 +70,66 @@ function CountUp({ to, duration = 1200 }) {
   return value.toLocaleString();
 }
 
-function Home() {
-  const { user, notify } = useApp();
-  const navigate = useNavigate();
+// A new activity entry every few seconds. It lives in its own component so a new entry
+// re-renders only the feed, and it pauses while scrolled away or in a background tab.
+function LiveFeed() {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
   const [feed, setFeed] = useState(() =>
     Array.from({ length: 5 }, (_, i) => ({ ...randomActivity(i), time: `${(i + 1) * 3}m ago` }))
   );
-  const [invited, setInvited] = useState([]);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return undefined;
     const timer = setInterval(() => {
-      setFeed(f => [randomActivity(Date.now()), ...f].slice(0, 6));
+      if (!document.hidden) setFeed(f => [randomActivity(Date.now()), ...f].slice(0, 6));
     }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [visible]);
+
+  return (
+    <div className="feed" ref={ref}>
+      <AnimatePresence initial={false}>
+        {feed.map(({ id, player, action, game, time }) => {
+          const ActionIcon = action.icon;
+          return (
+            <motion.div
+              key={id}
+              layout
+              className="feed-item"
+              initial={{ opacity: 0, x: -20, height: 0 }}
+              animate={{ opacity: 1, x: 0, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              <Avatar name={player.name} colors={player.colors} size={38} status={player.status} />
+              <div className="feed-body">
+                <span><b>{player.name}</b> {action.verb} <Link to={`/games/${game.id}`} className="feed-game-link" style={{ color: game.from }}>{game.name}</Link></span>
+                <span className="feed-time"><ActionIcon /> {time}</span>
+              </div>
+              <GameArt game={game} variant="cover" className="feed-game" />
+            </motion.div>
+          );
+        })}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Home() {
+  const { user, notify } = useApp();
+  const navigate = useNavigate();
+  const [invited, setInvited] = useState([]);
 
   const onlineFriends = PLAYERS.filter(p => p.status !== 'offline').slice(0, 6);
   const inGame = PLAYERS.filter(p => p.status === 'ingame').length;
@@ -229,32 +275,9 @@ function Home() {
       <section className="home-cols">
         <div className="glass panel">
           <div className="panel-head">
-            <h3 className="section-title"><span className="pulse-dot" /> Live activity</h3>
+            <h3 className="section-title"><span className="pulse-dot is-live" /> Live activity</h3>
           </div>
-          <div className="feed">
-            <AnimatePresence initial={false}>
-              {feed.map(({ id, player, action, game, time }) => {
-                const ActionIcon = action.icon;
-                return (
-                  <motion.div
-                    key={id}
-                    layout
-                    className="feed-item"
-                    initial={{ opacity: 0, x: -20, height: 0 }}
-                    animate={{ opacity: 1, x: 0, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                  >
-                    <Avatar name={player.name} colors={player.colors} size={38} status={player.status} />
-                    <div className="feed-body">
-                      <span><b>{player.name}</b> {action.verb} <Link to={`/games/${game.id}`} className="feed-game-link" style={{ color: game.from }}>{game.name}</Link></span>
-                      <span className="feed-time"><ActionIcon /> {time}</span>
-                    </div>
-                    <GameArt game={game} variant="cover" className="feed-game" />
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
+          <LiveFeed />
         </div>
 
         <div className="glass panel week">

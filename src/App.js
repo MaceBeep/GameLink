@@ -1,7 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import { AppProvider, useApp } from './context/AppContext';
+import Ambient from './components/Ambient';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import CommandPalette from './components/CommandPalette';
@@ -15,20 +15,19 @@ import GameDetail from './pages/GameDetail';
 import './styles/global.css';
 import './App.css';
 
-function AnimatedRoutes() {
+// Keyed by path so each page mounts fresh (scroll reset and entrance fade).
+function AppRoutes() {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Home />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/games" element={<GameLibrary />} />
-        <Route path="/games/:id" element={<GameDetail />} />
-        <Route path="/rooms" element={<GameRooms />} />
-        <Route path="/lfg" element={<LFGBoard />} />
-        <Route path="/players" element={<Players />} />
-      </Routes>
-    </AnimatePresence>
+    <Routes location={location} key={location.pathname}>
+      <Route path="/" element={<Home />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/games" element={<GameLibrary />} />
+      <Route path="/games/:id" element={<GameDetail />} />
+      <Route path="/rooms" element={<GameRooms />} />
+      <Route path="/lfg" element={<LFGBoard />} />
+      <Route path="/players" element={<Players />} />
+    </Routes>
   );
 }
 
@@ -36,10 +35,11 @@ function Shell() {
   const { collapsed } = useApp();
   return (
     <div className={`app-shell ${collapsed ? 'is-collapsed' : ''}`}>
+      <Ambient />
       <Sidebar />
       <main className="app-main">
         <Topbar />
-        <AnimatedRoutes />
+        <AppRoutes />
       </main>
       <CommandPalette />
     </div>

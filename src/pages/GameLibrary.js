@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FaSearch, FaFire, FaSortAlphaDown, FaTimes, FaThLarge, FaStream, FaArrowRight } from 'react-icons/fa';
 import { GiGamepad } from 'react-icons/gi';
@@ -10,6 +10,9 @@ import Rail from '../components/Rail';
 import useTint from '../hooks/useTint';
 import { GAMES, GENRES, PLATFORMS, byOnline, getGenre, gamesInGenre } from '../data/catalog';
 import './GameLibrary.css';
+
+// Grid results are rendered a page at a time; more load as you scroll.
+const PAGE_SIZE = 48;
 
 const SORTS = [
   { id: 'popular', label: 'Most active', icon: FaFire },
@@ -30,6 +33,10 @@ function GameLibrary() {
   const [platform, setPlatform] = useState('all');
   const [sort, setSort] = useState('popular');
   const [view, setView] = useState('rails');
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const [wallPaused, setWallPaused] = useState(false);
+  const heroRef = useRef(null);
+  const moreRef = useRef(null);
 
   const activeGenre = genre === 'all' ? null : getGenre(genre);
   useTint(activeGenre?.color);
@@ -52,13 +59,37 @@ function GameLibrary() {
     return [...list].sort((a, b) => (sort === 'az' ? a.name.localeCompare(b.name) : byOnline(a, b)));
   }, [genre, platform, query, sort]);
 
+  // New filters start from the first page again.
+  useEffect(() => { setLimit(PAGE_SIZE); }, [genre, platform, query, sort, view]);
+
+  // The drifting cover wall only animates while the header is on screen.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => setWallPaused(!entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Load the next page of the grid when its end comes near.
+  const hasMore = visible.length > limit;
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!hasMore || !el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setLimit(n => n + PAGE_SIZE);
+    }, { rootMargin: '800px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, limit]);
+
   const clearAll = () => { setQuery(''); setPlatform('all'); setGenre('all'); };
   const genreTop = activeGenre && gamesInGenre(activeGenre.id).filter(g => g.hero).sort(byOnline)[0];
 
   return (
     <PageMotion>
-      <section className="lib-hero">
-        <div className="lib-wall" aria-hidden="true">
+      <section className="lib-hero" ref={heroRef} style={activeGenre ? { '--g': activeGenre.color } : undefined}>
+        <div className={`lib-wall ${wallPaused ? 'is-paused' : ''}`} aria-hidden="true">
           {WALL.map((row, r) => (
             <div key={r} className={`lib-wall-row ${r % 2 ? 'is-reverse' : ''}`}>
               {[...row, ...row].map((g, i) => (
@@ -89,7 +120,7 @@ function GameLibrary() {
         </div>
       </section>
 
-      <div className="lib-controls glass">
+      <div className="lib-controls glass glass--solid">
         <GenreBar value={genre} onChange={setGenre} pillId="lib-genre-pill" />
         <div className="lib-row">
           <label className="lib-search">
@@ -138,6 +169,7 @@ function GameLibrary() {
                 title={gn.label}
                 icon={gn.icon}
                 className="lib-genre-rail"
+                lazy
                 action={<button className="btn btn--ghost btn--sm" onClick={() => setGenre(gn.id)}>See all {list.length} <FaArrowRight /></button>}
               >
                 {list.slice(0, 14).map(g => <GameCard key={g.id} game={g} />)}
@@ -165,8 +197,16 @@ function GameLibrary() {
           </div>
 
           <div className="lib-grid">
-            {visible.map(g => <GameCard key={g.id} game={g} />)}
+            {visible.slice(0, limit).map(g => <GameCard key={g.id} game={g} />)}
           </div>
+
+          {hasMore && (
+            <div className="lib-more" ref={moreRef}>
+              <button className="btn btn--ghost" onClick={() => setLimit(n => n + PAGE_SIZE)}>
+                Show more games <span className="lib-more-count">{visible.length - limit} left</span>
+              </button>
+            </div>
+          )}
 
           {visible.length === 0 && (
             <div className="empty-state glass">

@@ -202,7 +202,7 @@ function GameRooms() {
           <GameArt game={game} variant="cover" className="chat-head-icon" />
           <div className="chat-head-text">
             <h3>{game.name}</h3>
-            <span className="chat-head-sub"><span className="pulse-dot" /> {game.online.toLocaleString()} online <span className="chat-head-genre"><i>·</i> <GenreIcon /> {game.genre}</span></span>
+            <span className="chat-head-sub"><span className="pulse-dot is-live" /> {game.online.toLocaleString()} online <span className="chat-head-genre"><i>·</i> <GenreIcon /> {game.genre}</span></span>
           </div>
           <div className="chat-head-actions">
             <Link to={`/lfg?game=${game.id}`} className="btn btn--sm btn--ghost" aria-label={`Find a ${game.name} squad`} title="Find a squad"><FaBullhorn /> <span>Squads</span></Link>

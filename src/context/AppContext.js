@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaCheckCircle, FaExclamationTriangle, FaMinusCircle } from 'react-icons/fa';
 
@@ -77,8 +77,13 @@ export function AppProvider({ children }) {
     }
   }, [collapsed]);
 
+  const value = useMemo(
+    () => ({ user, setUser, notify, toggleGame, collapsed, setCollapsed, paletteOpen, setPaletteOpen }),
+    [user, notify, toggleGame, collapsed, paletteOpen],
+  );
+
   return (
-    <AppContext.Provider value={{ user, setUser, notify, toggleGame, collapsed, setCollapsed, paletteOpen, setPaletteOpen }}>
+    <AppContext.Provider value={value}>
       {children}
       <div className="toast-stack" role="status" aria-live="polite">
         <AnimatePresence>

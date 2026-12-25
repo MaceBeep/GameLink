@@ -65,7 +65,7 @@ function GameDetail() {
             <h1 className="gd-title"><GameLogo game={game} className="gd-logo" /></h1>
             <p className="gd-desc">{describe(game)}</p>
             <div className="gd-stats">
-              <span><span className="pulse-dot" /> <b>{game.online.toLocaleString()}</b> online now</span>
+              <span><span className="pulse-dot is-live" /> <b>{game.online.toLocaleString()}</b> online now</span>
               <span><FaBullhorn /> <b>{squads.length}</b> open {squads.length === 1 ? 'squad' : 'squads'}</span>
               <span><FaUsers /> <b>{players.length}</b> players you can meet</span>
               <span className="gd-plats">

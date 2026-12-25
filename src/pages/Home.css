@@ -193,7 +193,6 @@
   z-index: -1;
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--g) 70%, #07070d) 0%, color-mix(in srgb, var(--g) 35%, rgba(7, 7, 13, 0.75)) 45%, rgba(7, 7, 13, 0.35) 100%);
-  mix-blend-mode: normal;
   transition: opacity 0.3s;
 }
 
@@ -207,9 +206,8 @@
   display: grid;
   place-items: center;
   font-size: 1.5rem;
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.36);
   border: 1px solid rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(8px);
   box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.6);
 }
 

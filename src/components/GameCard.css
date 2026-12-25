@@ -70,8 +70,7 @@
   font-size: 0.72rem;
   font-weight: 700;
   color: #fff;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .gcard-online .pulse-dot { width: 6px; height: 6px; }
@@ -142,9 +141,8 @@
   place-items: center;
   font-size: 0.8rem;
   color: #fff;
-  background: rgba(10, 10, 20, 0.62);
+  background: rgba(10, 10, 20, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
   transition: background 0.2s, transform 0.15s;
 }
 

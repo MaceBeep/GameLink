@@ -58,9 +58,8 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #fde68a;
-  background: rgba(251, 191, 36, 0.14);
+  background: rgba(60, 44, 6, 0.55);
   border: 1px solid rgba(251, 191, 36, 0.4);
-  backdrop-filter: blur(8px);
 }
 
 .feature-copy { display: flex; flex-direction: column; gap: 16px; }
@@ -104,9 +103,8 @@
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(10px);
 }
 
 .feature-genre svg { color: var(--g); }
@@ -124,10 +122,9 @@
   place-items: center;
   font-size: 1rem;
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(20, 20, 32, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
-  transition: all 0.2s;
+  transition: background 0.2s, transform 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .feature-add:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
@@ -151,9 +148,8 @@
   place-items: center;
   font-size: 0.85rem;
   color: #fff;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
   transition: background 0.2s;
 }
 
@@ -189,7 +185,9 @@
   bottom: 0;
   z-index: 3;
   height: 3px;
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: #fff;
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
   animation-name: feature-progress;
@@ -197,9 +195,10 @@
   animation-fill-mode: forwards;
 }
 
+/* scaleX instead of width: no layout work while the timer runs */
 @keyframes feature-progress {
-  from { width: 0; }
-  to { width: 100%; }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 @media (max-width: 1200px) {
@@ -221,5 +220,5 @@
 
 /* No auto-rotation for people who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .feature-progress { animation: none !important; width: 100%; }
+  .feature-progress { animation: none !important; transform: none; }
 }

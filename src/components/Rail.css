@@ -37,6 +37,9 @@
 }
 
 .rail-track::-webkit-scrollbar { display: none; }
+
+/* Reserved space for a lazy row whose cards haven't been rendered yet */
+.rail-track.is-pending { min-height: calc(var(--rail-item) * 1.5 + 84px); }
 .rail-track > * { scroll-snap-align: start; }
 
 .rail-track.fade-end { mask-image: linear-gradient(90deg, #000 88%, transparent); }

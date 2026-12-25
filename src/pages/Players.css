@@ -82,8 +82,7 @@
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 700;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.58);
 }
 
 .st-online { color: #4ade80; }
@@ -97,8 +96,7 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.58);
 }
 
 .match-ring svg { transform: rotate(-90deg); }

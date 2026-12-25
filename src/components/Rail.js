@@ -3,9 +3,13 @@ import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import './Rail.css';
 
 // A horizontally scrolling row with a section header and arrow buttons.
-function Rail({ title, icon: Icon, action, children, className = '', itemWidth }) {
+// lazy: render the cards only once the row comes within a screen of the viewport, so long
+// pages (the library has 20+ rows) don't build hundreds of cards up front.
+function Rail({ title, icon: Icon, action, children, className = '', itemWidth, lazy = false }) {
   const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: true });
+  const [near, setNear] = useState(!lazy);
+  const count = React.Children.count(children);
 
   const update = useCallback(() => {
     const el = trackRef.current;
@@ -15,6 +19,26 @@ function Rail({ title, icon: Icon, action, children, className = '', itemWidth }
       end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
     });
   }, []);
+
+  useEffect(() => {
+    if (near) return undefined;
+    const el = trackRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        io.disconnect();
+      }
+    }, { rootMargin: '700px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  // Re-check the arrows when cards appear or the row's content changes.
+  useEffect(() => { update(); }, [near, count, update]);
 
   useEffect(() => {
     update();
@@ -45,11 +69,11 @@ function Rail({ title, icon: Icon, action, children, className = '', itemWidth }
       </div>
       <div
         ref={trackRef}
-        className={`rail-track ${edges.start ? '' : 'fade-start'} ${edges.end ? '' : 'fade-end'}`}
+        className={`rail-track ${edges.start ? '' : 'fade-start'} ${edges.end ? '' : 'fade-end'} ${near ? '' : 'is-pending'}`}
         style={itemWidth ? { '--rail-item': itemWidth } : undefined}
         onScroll={update}
       >
-        {children}
+        {near ? children : null}
       </div>
     </section>
   );

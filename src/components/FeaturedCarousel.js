@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FaComments, FaPlus, FaCheck, FaChevronLeft, FaChevronRight, FaFire, FaArrowRight } from 'react-icons/fa';
@@ -24,6 +24,16 @@ function FeaturedCarousel({ items }) {
   useTint(game.from);
 
   const go = (step) => setIndex(i => (i + step + slides.length) % slides.length);
+
+  // Download and decode the next slide's art in the background so the cross-fade is smooth.
+  useEffect(() => {
+    const next = getGame(items[(index + 1) % items.length].id);
+    const src = next.hero || next.image;
+    if (!src) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  }, [index, items]);
 
   return (
     <section
@@ -64,7 +74,7 @@ function FeaturedCarousel({ items }) {
             <h2 className="feature-title"><GameLogo game={game} className="feature-logo" /></h2>
             <p className="feature-tagline">{tagline}</p>
             <div className="feature-meta">
-              <span className="feature-online"><span className="pulse-dot" /> {game.online.toLocaleString()} playing now</span>
+              <span className="feature-online"><span className="pulse-dot is-live" /> {game.online.toLocaleString()} playing now</span>
               {game.genres.map(id => {
                 const gn = getGenre(id);
                 return <Link key={id} to={`/games?genre=${id}`} className="feature-genre" style={{ '--g': gn.color }}><gn.icon /> {gn.label}</Link>;

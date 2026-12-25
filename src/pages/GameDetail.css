@@ -35,9 +35,8 @@
   border-radius: 12px;
   font-size: 0.85rem;
   font-weight: 600;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(0, 0, 0, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(10px);
   transition: background 0.2s;
 }
 
@@ -72,9 +71,8 @@
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 700;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.5);
   border: 1px solid color-mix(in srgb, var(--g) 60%, transparent);
-  backdrop-filter: blur(10px);
 }
 
 .gd-genre svg { color: var(--g); }
